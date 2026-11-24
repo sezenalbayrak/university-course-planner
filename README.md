@@ -29,4 +29,10 @@ Project 1 for the Human Computer Interaction course.
 | `tests/`      | Model tests that run without the user interface  |
 
 ## Build & Run
-(to be added)
+Requirements: a C compiler (gcc/clang), make and ncurses.
+
+```bash
+make        # build the program
+make run    # build and run
+make clean  # remove compiled files
+```
