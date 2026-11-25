@@ -45,6 +45,6 @@ typedef struct {
 pass-by-value vs passing a pointer:
 NON-const --> we are giving the copy of the information so the actual information does not budge
 */
-bool timeSlotsOveralap(TimeSlot a, TimeSlot b); //Bu fonksiyon zaten a ve b nin gerçek değerlerini değiştirmeyeceğinden const kullanmamıza gerek yok.
+bool timeSlotsOverlap(TimeSlot a, TimeSlot b); //Bu fonksiyon zaten a ve b nin gerçek değerlerini değiştirmeyeceğinden const kullanmamıza gerek yok.
 bool groupsConflict(const Group *a, const Group *b); //fonksiyonun a ve b değerlerini değiştirme ihtimali var, yüzden const kullanıyoruz ki asıl değerler değişmesin
 #endif
