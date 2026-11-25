@@ -14,3 +14,14 @@ bool timeSlotsOverlap(TimeSlot a, TimeSlot b) {
         }
     }
 }
+
+bool groupsConflict(const Group *a, const Group *b) {
+    for (int i = 0; i < a->timeSlotCount; i++){
+        for (int j = 0; j < b->timeSlotCount; j++){
+            if (timeSlotsOverlap(a->timeSlots[i], b->timeSlots[j])){
+                return true;
+            }
+        }
+    }
+    return false;
+}
