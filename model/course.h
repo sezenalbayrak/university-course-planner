@@ -1,0 +1,50 @@
+#ifndef COURSE_H
+#define COURSE_H
+
+#include <stdbool.h>
+
+#define MAX_SLOTS 5
+#define MAX_GROUPS 8
+#define MAX_PREREQ 3
+
+typedef enum { MON, TUE, WED, THU, FRI } Day;
+typedef enum { GROUP_LECTURE, GROUP_LAB } GroupType;
+typedef enum { COURSE_MANDATORY, COURSE_ELECTIVE } CourseType;
+
+/*One weekly meeting of a group. Times are minutes since midnight (10:00 = 600)*/
+typedef struct {
+    Day day;
+    int startTime;
+    int endTime;
+} TimeSlot;
+
+/*Describes the information of a subjects one group (such as Digital Systems, LAB A)*/
+typedef struct {
+    char name[40];
+    GroupType type;
+    int quota;
+    int stuCount;
+    TimeSlot timeSlots[MAX_SLOTS];
+    int timeSlotCount;
+} Group;
+
+/* A course in the catalog */
+typedef struct {
+    char code[10];
+    char name[40];
+    char teacher[40];
+    int ects;
+    CourseType type;
+    char prereq[MAX_PREREQ][10];
+    int prereqCount;
+    Group groups[MAX_GROUPS];
+    int groupCount;
+} Course;
+
+/*
+pass-by-value vs passing a pointer:
+NON-const --> we are giving the copy of the information so the actual information does not budge
+*/
+bool timeSlotsOveralap(TimeSlot a, TimeSlot b); //Bu fonksiyon zaten a ve b nin gerçek değerlerini değiştirmeyeceğinden const kullanmamıza gerek yok.
+bool groupsConflict(const Group *a, const Group *b); //fonksiyonun a ve b değerlerini değiştirme ihtimali var, yüzden const kullanıyoruz ki asıl değerler değişmesin
+#endif
