@@ -36,7 +36,7 @@ typedef struct {
     int previousCoursesCount;
 } Student;
 
-
-
+/* Returns the student's GPA weighted by ECTS. Returns 0 if no completed courses. */
+double calculateGpa(const Student *s);
 
 #endif

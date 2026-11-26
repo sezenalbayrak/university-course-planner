@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "course.h"
+#include "student.h"
 
 void check(int testNumber, bool expected, bool actual){
     if (expected == actual) {
@@ -9,6 +10,12 @@ void check(int testNumber, bool expected, bool actual){
         printf("Test %d: expected %d, got %d -> FAIL\n", testNumber, expected, actual);
     }
 }
+
+bool almostEqual(double a, double b) {
+        double difference = a - b;
+        
+        return difference < 0.001 && difference > -0.001;
+    }
 
 int main(void){
     TimeSlot mon10to12 = { MON, 10*60, 12*60 };
@@ -62,6 +69,31 @@ int main(void){
 
     check(5, true, groupsConflict(&groupA, &groupB));
     check(6, false, groupsConflict(&groupA, &groupC));
+
+    Student s1 = {
+        .id = 1,
+        .name = "Sezen Albayrak",
+        .department = "Electronics Engineering",
+        .semester = "Fall 2026",
+        .previousCourses = {
+            { "MATH101", "Calculus 1", 6, 3.5},
+            { "PHYS101", "Physics 1", 5, 3.0},
+            { "CSE101", "Programming", 6, 4.0},
+            { "ECE101", "Circuit Theory", 5, 2.5}
+        },
+        .previousCoursesCount = 4
+    };
+
+    Student newStudent = {
+        .id = 1,
+        .name = "Rubin Ekin Er",
+        .department = "Civil Engineering",
+        .semester = "Fall 2026",
+        .previousCoursesCount = 0
+    };
+
+    check(7, true, almostEqual(calculateGpa(&s1), 72.5/22.0));
+    check(8, true, almostEqual(calculateGpa(&newStudent), 0.0));
 
     return 0;
 }
