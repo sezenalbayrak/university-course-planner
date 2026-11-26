@@ -70,7 +70,7 @@ int main(void){
     check(5, true, groupsConflict(&groupA, &groupB));
     check(6, false, groupsConflict(&groupA, &groupC));
 
-    Student s1 = {
+    Student studentWithHistory = {
         .id = 1,
         .name = "Sezen Albayrak",
         .department = "Electronics Engineering",
@@ -85,15 +85,27 @@ int main(void){
     };
 
     Student newStudent = {
-        .id = 1,
+        .id = 2,
         .name = "Rubin Ekin Er",
         .department = "Civil Engineering",
         .semester = "Fall 2026",
         .previousCoursesCount = 0
     };
 
-    check(7, true, almostEqual(calculateGpa(&s1), 72.5/22.0));
+    Student oneCourseStudent = {
+        .previousCourses = {
+            { "MATH101", "Calculus 1", 6, 1.5},
+        },
+        .previousCoursesCount = 1
+    };
+
+    check(7, true, almostEqual(calculateGpa(&studentWithHistory), 72.5/22.0));
     check(8, true, almostEqual(calculateGpa(&newStudent), 0.0));
+
+    check(9, true, almostEqual(getEctsLimit(&studentWithHistory), 35));
+    check(10, true, almostEqual(getEctsLimit(&newStudent), 30));
+
+    check(11, true, almostEqual(getEctsLimit(&oneCourseStudent), 25)); /*we change the oneCourseStudent's gpa every time to test it*/
 
     return 0;
 }

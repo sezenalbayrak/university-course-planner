@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 
+#define CODE_LENGTH 10
 #define MAX_SLOTS 5
 #define MAX_GROUPS 8
 #define MAX_PREREQ 3
@@ -30,12 +31,12 @@ typedef struct {
 
 /* A course in the catalog */
 typedef struct {
-    char code[10];
+    char code[CODE_LENGTH];
     char name[40];
     char teacher[40];
     int ects;
     CourseType type;
-    char prereq[MAX_PREREQ][10];
+    char prereq[MAX_PREREQ][CODE_LENGTH];
     int prereqCount;
     Group groups[MAX_GROUPS];
     int groupCount;

@@ -5,7 +5,11 @@
 
 #define MAX_REGISTERED_COURSES 10
 #define MAX_TAKEN_COURSES 60
-#define CODE_LENGTH 10
+#define ECTS_LIMIT_HIGH 35
+#define ECTS_LIMIT_NORMAL 30
+#define ECTS_LIMIT_LOW 25
+#define GPA_THRESHOLD_HIGH 3.00
+#define GPA_THRESHOLD_NORMAL 2.00
 
 /* One course the student is currently registered for.
    Groups are stored as indexes into the course's groups array. */
@@ -18,7 +22,7 @@ typedef struct {
 /* One course the student completed in a previous semester.
    Grade is on a 4.0 scale (AA = 4.0, BA = 3.5, ...). */
 typedef struct {
-    char courseCode[10];   /* used for prerequisite checks */
+    char courseCode[CODE_LENGTH];   /* used for prerequisite checks */
     char courseName[40];   /* shown on the academic history screen */
     int ects;              /* used for GPA calculation */
     double grade;          /* converted to a letter grade for display */
@@ -38,5 +42,8 @@ typedef struct {
 
 /* Returns the student's GPA weighted by ECTS. Returns 0 if no completed courses. */
 double calculateGpa(const Student *s);
+
+/*Returns the amount of credits a student can get in a semester based on their GPA. */
+int getEctsLimit(const Student *s);
 
 #endif
