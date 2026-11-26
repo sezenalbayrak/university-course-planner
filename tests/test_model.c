@@ -94,7 +94,7 @@ int main(void){
 
     Student oneCourseStudent = {
         .previousCourses = {
-            { "MATH101", "Calculus 1", 6, 1.5},
+            { "MATH101", "Calculus 1", 6, 0.0},
         },
         .previousCoursesCount = 1
     };
@@ -106,6 +106,38 @@ int main(void){
     check(10, true, almostEqual(getEctsLimit(&newStudent), 30));
 
     check(11, true, almostEqual(getEctsLimit(&oneCourseStudent), 25)); /*we change the oneCourseStudent's gpa every time to test it*/
+
+    check(12, true, hasPassedCourse(&studentWithHistory, "ECE101"));
+    check(13, false, hasPassedCourse(&studentWithHistory, "ECE201"));
+
+    check(14, false, hasPassedCourse(&oneCourseStudent, "MATH101"));
+
+    Course noPrereqCourse = {
+        .code = "MATH101",
+        .prereqCount = 0
+    };
+
+    check(15, true, meetsPrerequisites(&newStudent, &noPrereqCourse));
+
+    Course onePrereqCourse = {
+        .prereq = {
+            {"ECE101"}
+        },
+        .prereqCount = 1
+    };
+
+    check(16, true, meetsPrerequisites(&studentWithHistory, &onePrereqCourse));
+    check(17, false, meetsPrerequisites(&newStudent, &onePrereqCourse));
+
+    Course twoPrereqCourse = {
+        .prereq = {
+            {"ECE101"},
+            {"ECE201"}
+        },
+        .prereqCount = 2
+    };
+    
+    check(18, false, meetsPrerequisites(&studentWithHistory, &twoPrereqCourse));
 
     return 0;
 }

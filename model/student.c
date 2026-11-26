@@ -1,4 +1,5 @@
 #include "student.h"
+#include <string.h>
 
 double calculateGpa(const Student *s) {
     int totalEcts = 0;
@@ -33,4 +34,24 @@ int getEctsLimit(const Student *s) {
     else {
         return ECTS_LIMIT_LOW;
     }
+}
+
+/*Checks if the student has passed the spesific course or not. */
+bool hasPassedCourse(const Student *s, const char *courseCode) {
+    for (int i = 0; i < s->previousCoursesCount; i++){
+        if ((strcmp(s->previousCourses[i].courseCode, courseCode) == 0) && (s->previousCourses[i].grade >= PASSING_GRADE)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/*Checks if a student can get the spesific course based on their previously taken courses. */
+bool meetsPrerequisites(const Student *s, const Course *course) {
+    for (int i = 0; i < course->prereqCount; i++) {
+        if (!(hasPassedCourse(s, course->prereq[i]))) {
+            return false;
+        }
+    }
+    return true;
 }

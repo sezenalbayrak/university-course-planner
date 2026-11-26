@@ -10,6 +10,7 @@
 #define ECTS_LIMIT_LOW 25
 #define GPA_THRESHOLD_HIGH 3.00
 #define GPA_THRESHOLD_NORMAL 2.00
+#define PASSING_GRADE 1.00
 
 /* One course the student is currently registered for.
    Groups are stored as indexes into the course's groups array. */
@@ -45,5 +46,11 @@ double calculateGpa(const Student *s);
 
 /*Returns the amount of credits a student can get in a semester based on their GPA. */
 int getEctsLimit(const Student *s);
+
+/*Checks if the student has passed the spesific course or not. */
+bool hasPassedCourse(const Student *s, const char *courseCode);
+
+/*Checks if a student can get the spesific course based on their previously taken courses. */
+bool meetsPrerequisites(const Student *s, const Course *course);
 
 #endif
