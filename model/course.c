@@ -1,4 +1,5 @@
 #include <stdbool.h>
+#include <string.h>
 #include "course.h"
 
 bool timeSlotsOverlap(TimeSlot a, TimeSlot b) {
@@ -24,4 +25,13 @@ bool groupsConflict(const Group *a, const Group *b) {
         }
     }
     return false;
+}
+
+const Course *findCourseByCode(const Catalogue *catalogue, const char *code) {
+    for (int i = 0; i < catalogue->courseCount; i++){
+        if (strcmp(catalogue->courses[i].code, code) == 0){
+            return &catalogue->courses[i];
+        }
+    }
+    return NULL;
 }

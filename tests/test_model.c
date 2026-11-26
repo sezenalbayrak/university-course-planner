@@ -1,5 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+
 #include "course.h"
 #include "student.h"
 
@@ -136,8 +138,23 @@ int main(void){
         },
         .prereqCount = 2
     };
-    
+
     check(18, false, meetsPrerequisites(&studentWithHistory, &twoPrereqCourse));
+
+    Catalogue testCatalogue = {
+        .courses = {
+            { .code = "MATH101", .name = "Calculus 1"},
+            { .code = "ECE201", .name = "Digital Systems"},
+            { .code = "CSE101", .name = "Algorithms"}
+        },
+        .courseCount = 3
+    };
+
+    const Course *found = findCourseByCode(&testCatalogue, "ECE201");
+    check(19, true, found != NULL && strcmp(found->code, "ECE201") == 0);
+
+    const Course *found2 = findCourseByCode(&testCatalogue, "XYZ999");
+    check(20, true, found2 == NULL);
 
     return 0;
 }

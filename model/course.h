@@ -7,6 +7,7 @@
 #define MAX_SLOTS 5
 #define MAX_GROUPS 8
 #define MAX_PREREQ 3
+#define MAX_COURSES_IN_CATALOGUE 50
 
 typedef enum { MON, TUE, WED, THU, FRI } Day;
 typedef enum { GROUP_LECTURE, GROUP_LAB } GroupType;
@@ -42,10 +43,17 @@ typedef struct {
     int groupCount;
 } Course;
 
+/* Course catalogue */
+typedef struct {
+    Course courses[MAX_COURSES_IN_CATALOGUE];
+    int courseCount;
+} Catalogue;
+
 /*
 pass-by-value vs passing a pointer:
 NON-const --> we are giving the copy of the information so the actual information does not budge
 */
-bool timeSlotsOverlap(TimeSlot a, TimeSlot b); //Bu fonksiyon zaten a ve b nin gerçek değerlerini değiştirmeyeceğinden const kullanmamıza gerek yok.
-bool groupsConflict(const Group *a, const Group *b); //fonksiyonun a ve b değerlerini değiştirme ihtimali var, yüzden const kullanıyoruz ki asıl değerler değişmesin
+bool timeSlotsOverlap(TimeSlot a, TimeSlot b); /*Bu fonksiyon zaten a ve b nin gerçek değerlerini değiştirmeyeceğinden const kullanmamıza gerek yok. */
+bool groupsConflict(const Group *a, const Group *b); /*fonksiyonun a ve b değerlerini değiştirme ihtimali var, yüzden const kullanıyoruz ki asıl değerler değişmesin. */
+const Course *findCourseByCode(const Catalogue *catalogue, const char *code); /*Katalogdan aranan dersi bulur. */
 #endif
