@@ -1,0 +1,67 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include "course.h"
+
+void check(int testNumber, bool expected, bool actual){
+    if (expected == actual) {
+        printf("Test %d: expected %d, got %d -> PASS\n", testNumber, expected, actual);
+    } else {
+        printf("Test %d: expected %d, got %d -> FAIL\n", testNumber, expected, actual);
+    }
+}
+
+int main(void){
+    TimeSlot mon10to12 = { MON, 10*60, 12*60 };
+    TimeSlot mon11to13 = { MON, 11*60, 13*60 };
+    TimeSlot tue10to12 = { TUE, 10*60, 12*60 };
+    TimeSlot mon12to14 = { MON, 12*60, 14*60 };
+    TimeSlot mon10to14 = { MON, 10*60, 14*60 };
+    TimeSlot mon11to12 = { MON, 11*60, 12*60 };
+
+    check(1, true, timeSlotsOverlap(mon10to12, mon11to13));
+    check(2, false, timeSlotsOverlap(mon10to12, tue10to12));
+    check(3, false, timeSlotsOverlap(mon10to12, mon12to14));
+    check(4, true, timeSlotsOverlap(mon10to14, mon11to12));
+
+
+    Group groupA = {
+        .name = "Group A",
+        .type = GROUP_LECTURE,
+        .quota = 30,
+        .stuCount = 0,
+        .timeSlots = {
+            { MON, 10*60, 12*60 },
+            { WED, 14*60, 16*60 }
+        },
+        .timeSlotCount = 2
+    };
+
+    Group groupB = {
+        .name = "Group B",
+        .type = GROUP_LECTURE,
+        .quota = 30,
+        .stuCount = 0,
+        .timeSlots = {
+            { TUE, 10*60, 12*60 },
+            { WED, 15*60, 17*60 }
+        },
+        .timeSlotCount = 2
+    };
+
+    Group groupC = {
+        .name = "Group C",
+        .type = GROUP_LECTURE,
+        .quota = 30,
+        .stuCount = 0,
+        .timeSlots = {
+            { TUE, 10*60, 12*60 },
+            { THU, 14*60, 16*60 }
+        },
+        .timeSlotCount = 2
+    };    
+
+    check(5, true, groupsConflict(&groupA, &groupB));
+    check(6, false, groupsConflict(&groupA, &groupC));
+
+    return 0;
+}

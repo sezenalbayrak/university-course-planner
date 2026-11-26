@@ -24,8 +24,13 @@ $(TARGET): $(OBJ)
 run: $(TARGET)
 	./$(TARGET)
 
+# Build and run model tests (no ncurses needed)
+test: tests/test_model.c $(wildcard model/*.c)
+	$(CC) $(CFLAGS) -o test_model $^
+	./test_model
+
 # Remove compiled files
 clean:
 	rm -f $(OBJ) $(TARGET) test_model
 
-.PHONY: all run clean
+.PHONY: all run clean test
