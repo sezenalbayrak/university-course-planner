@@ -115,3 +115,54 @@ const Course *findConflictingCourse(const Student *s, const Catalogue *c, const 
     }
     return NULL;
 }
+
+/* This function checks every condition to register a class and gets the results to a RegistrationCheck report and returns it. */
+RegistrationCheck checkRegistration(const Student *s, const Catalogue *catalogue, const Course *course, int lectureNumber, int labNumber) {
+    RegistrationCheck report = {0};
+    
+    int currentEcts = getRegisteredEcts(s, catalogue);
+    int ectsLimit = getEctsLimit(s);
+    report.ectsOk = currentEcts + course->ects <= ectsLimit;
+
+    report.notDuplicateOk = !(isRegistered(s, course->code));
+
+    report.prereqOk = meetsPrerequisites(s, course);
+
+    bool lectureOk = isValidGroup(course, lectureNumber, GROUP_LECTURE);
+    bool labOk;
+    if (courseHasLab(course)){
+        labOk = isValidGroup(course, labNumber, GROUP_LAB);
+    } else {
+        labOk = (labNumber == -1);
+    }
+    report.groupSelectionOk = (labOk && lectureOk);
+
+    report.quotaOk = true;
+    report.noConflictOk = true;
+    if (report.groupSelectionOk) {
+        const Group *lectureGroup = &course->groups[lectureNumber];
+        report.quotaOk = !(isGroupFull(lectureGroup));
+
+        if (labNumber != -1){
+            const Group *labGroup = &course->groups[labNumber];
+            report.quotaOk = report.quotaOk && !(isGroupFull(labGroup));
+        }
+
+        const Course *conflict = findConflictingCourse(s, catalogue, lectureGroup);
+        if ((conflict == NULL) && (labNumber != -1)){
+            conflict = findConflictingCourse(s, catalogue, &course->groups[labNumber]);
+        }
+        report.conflictCourse = conflict;
+        report.noConflictOk = (conflict == NULL);
+    }
+
+    return report;
+}
+
+/* Checks if registration is possible based on the report. */
+bool canRegister(const RegistrationCheck *report) {
+    if (report->ectsOk && report->quotaOk && report->prereqOk && report->notDuplicateOk && report->groupSelectionOk && report->noConflictOk){
+        return true;
+    }
+    return false;
+}

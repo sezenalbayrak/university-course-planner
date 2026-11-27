@@ -56,4 +56,6 @@ NON-const --> we are giving the copy of the information so the actual informatio
 bool timeSlotsOverlap(TimeSlot a, TimeSlot b); /*Bu fonksiyon zaten a ve b nin gerçek değerlerini değiştirmeyeceğinden const kullanmamıza gerek yok. */
 bool groupsConflict(const Group *a, const Group *b); /*fonksiyonun a ve b değerlerini değiştirme ihtimali var, yüzden const kullanıyoruz ki asıl değerler değişmesin. */
 const Course *findCourseByCode(const Catalogue *catalogue, const char *code); /*Katalogdan aranan dersi bulur. */
+bool courseHasLab(const Course *course); /* Dersin minimum bir labı olup olmadığını kontrol eder. */
+bool isValidGroup(const Course *course, int groupNumber, GroupType groupType); /* Bu numara, bu derste istenen tipte geçerli bir grup mu? */
 #endif

@@ -41,6 +41,18 @@ typedef struct {
     int previousCoursesCount;
 } Student;
 
+/* Result of all registration checks for one course.
+   Each flag is true when that check passes. */
+typedef struct {
+    bool ectsOk;
+    bool quotaOk;
+    bool prereqOk;
+    bool notDuplicateOk;
+    bool groupSelectionOk;
+    bool noConflictOk;
+    const Course *conflictCourse;
+} RegistrationCheck;
+
 /* Returns the student's GPA weighted by ECTS. Returns 0 if no completed courses. */
 double calculateGpa(const Student *s);
 
@@ -64,5 +76,11 @@ bool isGroupFull(const Group *group);
 
 /* Returns the registered course whose groups conflict with newGroup, or NULL if there is no conflict. */
 const Course *findConflictingCourse(const Student *s, const Catalogue *catalogue, const Group *newGroup);
+
+/* This function checks every condition to register a class and gets the results to a RegistrationCheck report and returns it. */
+RegistrationCheck checkRegistration(const Student *s, const Catalogue *catalogue, const Course *course, int lectureNumber, int labNumber); 
+
+/* Checks if registration is possible based on the report. */
+bool canRegister(const RegistrationCheck *report);
 
 #endif

@@ -35,3 +35,19 @@ const Course *findCourseByCode(const Catalogue *catalogue, const char *code) {
     }
     return NULL;
 }
+
+bool courseHasLab(const Course *course) {
+    for (int i = 0; i < course->groupCount; i++){
+        if (course->groups[i].type == GROUP_LAB){
+            return true;
+        }
+    }
+    return false;
+}
+
+bool isValidGroup(const Course *course, int groupNumber, GroupType groupType) {
+    if ((groupNumber >= 0) && (groupNumber < course->groupCount) && (course->groups[groupNumber].type == groupType)){
+        return true;
+    }
+    return false;
+}

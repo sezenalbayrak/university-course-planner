@@ -242,5 +242,87 @@ int main(void){
     const Course *found7 = findConflictingCourse(&newStudent, &testCatalogue, &newMonGroup);
     check(32, true, found7 == NULL);
 
+    Course robotics = {
+        .code = "ROB301",
+        .name = "Robotics",
+        .ects = 6,
+        .prereq = { {"ECE101"} },
+        .prereqCount = 1,
+        .groups = {
+            {
+                .name = "L1",
+                .type = GROUP_LECTURE,
+                .quota = 30,
+                .stuCount = 0,
+                .timeSlots = {
+                    { THU, 10*60, 12*60 }
+                },
+                .timeSlotCount = 1
+            },
+            {
+                .name = "L2",
+                .type = GROUP_LECTURE,
+                .quota = 30,
+                .stuCount = 0,
+                .timeSlots = {
+                    { MON, 11*60, 13*60 }
+                },
+                .timeSlotCount = 1
+            },
+            {
+                .name = "Lab A",
+                .type = GROUP_LAB,
+                .quota = 20,
+                .stuCount = 20,
+                .timeSlots = {
+                    { FRI, 10*60, 12*60 }
+                },
+                .timeSlotCount = 1
+            },
+            {
+                .name = "Lab B",
+                .type = GROUP_LAB,
+                .quota = 20,
+                .stuCount = 0,
+                .timeSlots = {
+                    { FRI, 14*60, 16*60 }
+                },
+                .timeSlotCount = 1
+            }
+        },
+        .groupCount = 4
+    };
+
+    RegistrationCheck report1 = checkRegistration(&studentWithHistory, &testCatalogue, &robotics, 0, 3);
+    check(33, true, canRegister(&report1));
+
+    RegistrationCheck report2 = checkRegistration(&studentWithHistory, &testCatalogue, &robotics, 0, -1);
+    check(34, false, report2.groupSelectionOk);
+
+    RegistrationCheck report3 = checkRegistration(&studentWithHistory, &testCatalogue, &robotics, 2, 3);
+    check(35, false, report3.groupSelectionOk);
+
+    RegistrationCheck report4 = checkRegistration(&studentWithHistory, &testCatalogue, &robotics, 0, 2);
+    check(36, false, report4.quotaOk);
+
+    RegistrationCheck report5 = checkRegistration(&newStudent, &testCatalogue, &robotics, 0, 3);
+    check(37, false, report5.prereqOk);
+
+    RegistrationCheck report6 = checkRegistration(&registeredStudent, &testCatalogue, &robotics, 1, 3);
+    check(38, false, report6.noConflictOk);
+
+    RegistrationCheck report7 = checkRegistration(&registeredStudent, &testCatalogue, &robotics, 1, 3);
+    check(39, true, (report7.conflictCourse != NULL) && (strcmp(report7.conflictCourse->code, "ECE201")) == 0);
+
+    const Course *ece201 = findCourseByCode(&testCatalogue, "ECE201");
+    RegistrationCheck report8 = checkRegistration(&registeredStudent, &testCatalogue, ece201, 0, 1);
+    check(40, false, report8.notDuplicateOk);
+
+    robotics.ects = 25;
+    RegistrationCheck report9 = checkRegistration(&registeredStudent, &testCatalogue, &robotics, 0, 3);
+    check(41, false, report9.ectsOk);
+
+    robotics.ects = 6;
+
     return 0;
 }
