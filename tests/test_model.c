@@ -141,11 +141,29 @@ int main(void){
 
     check(18, false, meetsPrerequisites(&studentWithHistory, &twoPrereqCourse));
 
+
     Catalogue testCatalogue = {
         .courses = {
             { .code = "MATH101", .name = "Calculus 1", .ects =  6},
-            { .code = "ECE201", .name = "Digital Systems", .ects = 5},
-            { .code = "CSE101", .name = "Algorithms", .ects = 4}
+            {
+                .code = "ECE201",
+                .name = "Digital Systems",
+                .ects = 5,
+                .groups = {
+                    { "L1", GROUP_LECTURE, 30, 0, {{ MON, 10*60, 12*60 }}, 1},
+                    { "Lab A", GROUP_LAB, 20, 0, {{ WED, 14*60, 16*60 }}, 1}    
+                },
+                .groupCount = 2
+            },
+            {
+                .code = "CSE101",
+                .name = "Algorithms",
+                .ects = 4,
+                .groups = {
+                    { "L1", GROUP_LECTURE, 30, 0, {{ TUE, 10*60, 12*60 }}, 1}
+                },
+                .groupCount = 1
+            }
         },
         .courseCount = 3
     };
@@ -158,7 +176,7 @@ int main(void){
 
     Student registeredStudent = {
         .registrations = {
-            { "ECE201", 0, 0 },
+            { "ECE201", 0, 1 },
             { "CSE101", 0, -1 }
         },
         .registrationCount = 2
@@ -180,6 +198,49 @@ int main(void){
     check(25, false, isRegistered(&registeredStudent, "MATH101"));
     check(26, false, isRegistered(&newStudent, "ECE201"));
     check(27, true, isGroupFull(&groupA));
+
+    Group newMonGroup = {
+        .timeSlots = {
+            { MON, 11*60, 13*60 }
+        },
+        .timeSlotCount = 1
+    };
+
+    Group newTueGroup = {
+        .timeSlots = {
+            { TUE, 11*60, 13*60 }
+        },
+        .timeSlotCount = 1
+    };
+
+    Group newWedGroup = {
+        .timeSlots = {
+            { WED, 15*60, 17*60 }
+        },
+        .timeSlotCount = 1
+    };
+
+    Group newFriGroup = {
+        .timeSlots = {
+            { FRI, 10*60, 12*60 }
+        },
+        .timeSlotCount = 1
+    };
+
+    const Course *found3 = findConflictingCourse(&registeredStudent, &testCatalogue, &newMonGroup);
+    check(28, true, (found3 != NULL) && strcmp(found3->code, "ECE201") == 0);
+
+    const Course *found4 = findConflictingCourse(&registeredStudent, &testCatalogue, &newWedGroup);
+    check(29, true, (found4 != NULL) && strcmp(found4->code, "ECE201") == 0);
+
+    const Course *found5 = findConflictingCourse(&registeredStudent, &testCatalogue, &newTueGroup);
+    check(30, true, (found5 != NULL) && strcmp(found5->code, "CSE101") == 0);
+
+    const Course *found6 = findConflictingCourse(&registeredStudent, &testCatalogue, &newFriGroup);
+    check(31, true, found6 == NULL);
+
+    const Course *found7 = findConflictingCourse(&newStudent, &testCatalogue, &newMonGroup);
+    check(32, true, found7 == NULL);
 
     return 0;
 }

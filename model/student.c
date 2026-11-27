@@ -87,3 +87,31 @@ bool isGroupFull(const Group *group) {
     }
     return false;
 }
+
+/* Returns the registered course whose groups conflict with newGroup,
+   or NULL if there is no conflict. */
+const Course *findConflictingCourse(const Student *s, const Catalogue *c, const Group *newGroup) {
+    for (int i = 0; i < s->registrationCount; i++){
+        const Course *course = findCourseByCode(c, s->registrations[i].courseCode);
+        if (course == NULL) {
+            continue;
+        }
+
+        int lectureNumber = s->registrations[i].lectureGroup;
+        const Group *registeredLectureGroup = &course->groups[lectureNumber];
+
+        if (groupsConflict(newGroup, registeredLectureGroup)) {
+            return course;
+        }
+
+        int labNumber = s->registrations[i].labGroup;
+        if (labNumber != -1){
+            const Group *registeredLabGroup = &course->groups[labNumber];
+
+            if (groupsConflict(newGroup, registeredLabGroup)) {
+                return course;
+            }
+        }
+    }
+    return NULL;
+}
