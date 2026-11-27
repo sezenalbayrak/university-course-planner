@@ -55,3 +55,17 @@ bool meetsPrerequisites(const Student *s, const Course *course) {
     }
     return true;
 }
+
+/*Returns the total amount of registered ects. */
+int getRegisteredEcts(const Student *s, const Catalogue *c) {
+    int total = 0;
+
+    for (int i = 0; i < s->registrationCount; i++){
+        const Course *course = findCourseByCode(c, s->registrations[i].courseCode);
+        if (course != NULL){
+            total += course->ects;
+        }
+    }
+
+    return total;
+}

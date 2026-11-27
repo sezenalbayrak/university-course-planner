@@ -53,4 +53,7 @@ bool hasPassedCourse(const Student *s, const char *courseCode);
 /*Checks if a student can get the spesific course based on their previously taken courses. */
 bool meetsPrerequisites(const Student *s, const Course *course);
 
+/*Returns the total amount of registered ects. */
+int getRegisteredEcts(const Student *s, const Catalogue *c);
+
 #endif

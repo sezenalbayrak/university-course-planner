@@ -143,9 +143,9 @@ int main(void){
 
     Catalogue testCatalogue = {
         .courses = {
-            { .code = "MATH101", .name = "Calculus 1"},
-            { .code = "ECE201", .name = "Digital Systems"},
-            { .code = "CSE101", .name = "Algorithms"}
+            { .code = "MATH101", .name = "Calculus 1", .ects =  6},
+            { .code = "ECE201", .name = "Digital Systems", .ects = 5},
+            { .code = "CSE101", .name = "Algorithms", .ects = 4}
         },
         .courseCount = 3
     };
@@ -155,6 +155,26 @@ int main(void){
 
     const Course *found2 = findCourseByCode(&testCatalogue, "XYZ999");
     check(20, true, found2 == NULL);
+
+    Student registeredStudent = {
+        .registrations = {
+            { "ECE201", 0, 0 },
+            { "CSE101", 0, -1 }
+        },
+        .registrationCount = 2
+    };
+
+    Student ghostStudent = {
+        .registrations = {
+            { "ECE201", 0, 0 },
+            { "XYZ999", 0, -1 }
+        },
+        .registrationCount = 2
+    };
+
+    check(21, true, getRegisteredEcts(&registeredStudent, &testCatalogue) == 9);
+    check(22, true, getRegisteredEcts(&newStudent, &testCatalogue) == 0);
+    check(23, true, getRegisteredEcts(&ghostStudent, &testCatalogue) == 5);
 
     return 0;
 }
