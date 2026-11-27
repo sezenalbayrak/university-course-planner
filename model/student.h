@@ -56,4 +56,9 @@ bool meetsPrerequisites(const Student *s, const Course *course);
 /*Returns the total amount of registered ects. */
 int getRegisteredEcts(const Student *s, const Catalogue *c);
 
+/*Checks if the student is already registered in the spesific course or not. */
+bool isRegistered(const Student *s, const char *courseCode);
+
+/*Checks if a spesific groups capacity is full or not. */
+bool isGroupFull(const Group *group);
 #endif

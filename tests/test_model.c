@@ -37,7 +37,7 @@ int main(void){
         .name = "Group A",
         .type = GROUP_LECTURE,
         .quota = 30,
-        .stuCount = 0,
+        .stuCount = 30,
         .timeSlots = {
             { MON, 10*60, 12*60 },
             { WED, 14*60, 16*60 }
@@ -175,6 +175,11 @@ int main(void){
     check(21, true, getRegisteredEcts(&registeredStudent, &testCatalogue) == 9);
     check(22, true, getRegisteredEcts(&newStudent, &testCatalogue) == 0);
     check(23, true, getRegisteredEcts(&ghostStudent, &testCatalogue) == 5);
+
+    check(24, true, isRegistered(&registeredStudent, "ECE201"));
+    check(25, false, isRegistered(&registeredStudent, "MATH101"));
+    check(26, false, isRegistered(&newStudent, "ECE201"));
+    check(27, true, isGroupFull(&groupA));
 
     return 0;
 }

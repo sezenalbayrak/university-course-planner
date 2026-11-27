@@ -69,3 +69,21 @@ int getRegisteredEcts(const Student *s, const Catalogue *c) {
 
     return total;
 }
+
+/*Checks if the student is already registered in the spesific course or not. */
+bool isRegistered(const Student *s, const char *courseCode) {
+    for (int i = 0; i < s->registrationCount; i++){
+        if (strcmp(s->registrations[i].courseCode, courseCode) == 0){
+            return true;
+        }
+    }
+    return false;
+}
+
+/*Checks if a spesific groups capacity is full or not. */
+bool isGroupFull(const Group *group) {
+    if (group->quota == group->stuCount){
+        return true;
+    }
+    return false;
+}
