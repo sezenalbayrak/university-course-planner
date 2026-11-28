@@ -343,5 +343,14 @@ int main(void){
     const Course *enrolledEce201 = findCourseByCode(&enrollCatalogue, "ECE201");
     check(50, true, enrolledEce201->groups[1].stuCount == 1);
 
+    check(51, true, dropCourse(&enrollStudent, &enrollCatalogue, "CSE101"));
+    check(52, true, enrollStudent.registrationCount == 1);
+    check(53, true, strcmp(enrollStudent.registrations[0].courseCode, "ECE201") == 0);
+    check(54, true, enrolledCse101->groups[0].stuCount == 0);
+    check(55, false, dropCourse(&enrollStudent, &enrollCatalogue, "CSE101"));
+    check(56, true, dropCourse(&enrollStudent, &enrollCatalogue, "ECE201"));
+    check(57, true, enrolledEce201->groups[1].stuCount == 0);
+    check(58, true, enrollStudent.registrationCount == 0);
+
     return 0;
 }

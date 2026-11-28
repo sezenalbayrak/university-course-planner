@@ -194,3 +194,36 @@ bool registerCourse(Student *s, Catalogue *catalogue, const char *code, int lect
 
     return true;
 }
+
+/* Dropping a course. */
+bool dropCourse(Student *s, Catalogue *catalogue, const char *code) {
+    int index = -1;
+    for (int i = 0; i < s->registrationCount; i++){
+        if (strcmp(s->registrations[i].courseCode, code) == 0){
+            index = i;
+            break;
+        }
+    }
+    if (index == -1){
+        return false;
+    }
+
+    Course *course = findCourseForUpdate(catalogue, code);
+    if (course != NULL){
+        int lectureNumber = s->registrations[index].lectureGroup;
+        course->groups[lectureNumber].stuCount--;
+
+        int labNumber = s->registrations[index].labGroup;
+        if (labNumber != -1){
+            course->groups[labNumber].stuCount--;
+        }
+    }
+
+    for (int j = index; j < (s->registrationCount)-1; j++){
+        s->registrations[j]= s->registrations[j+1];
+    }
+
+    s->registrationCount--;
+
+    return true;
+}
