@@ -61,3 +61,36 @@ Course *findCourseForUpdate(Catalogue *catalogue, const char *code) {
     return NULL;
 }
 
+bool addCourse(Catalogue *catalogue, const Course *newCourse) {
+    if (catalogue->courseCount >=  MAX_COURSES_IN_CATALOGUE){
+        return false;
+    }
+
+    if (findCourseByCode(catalogue, newCourse->code) != NULL){
+        return false;
+    }
+
+    catalogue->courses[catalogue->courseCount] = *newCourse;
+    catalogue->courseCount++;
+    return true;
+}
+
+bool removeCourse(Catalogue *catalogue, const char *code) {
+    int index = -1;
+    for (int i = 0; i < catalogue->courseCount; i++){
+        if (strcmp(catalogue->courses[i].code, code) == 0){
+            index = i;
+            break;
+        }
+    }
+
+    if (index == -1){
+        return false;
+    }
+
+    for (int j = index; j < catalogue->courseCount-1; j++){
+        catalogue->courses[j] = catalogue->courses[j+1];
+    }
+    catalogue->courseCount--;
+    return true;
+}

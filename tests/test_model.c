@@ -388,5 +388,17 @@ int main(void){
     };
     check(62, true, findAlternativeGroup(&newStudent, &testCatalogue, &altCourse, GROUP_LAB, -1, 0) == 2);
 
+    Catalogue adminCatalogue = testCatalogue;
+
+    check(63, true, addCourse(&adminCatalogue, &robotics));
+    check(64, true, adminCatalogue.courseCount == 4);
+    check(65, true, findCourseByCode(&adminCatalogue, "ROB301") != NULL);
+    check(66, false, addCourse(&adminCatalogue, &robotics));
+    check(67, true, removeCourse(&adminCatalogue, "ECE201"));
+    check(68, true, adminCatalogue.courseCount == 3);
+    check(69, true, findCourseByCode(&adminCatalogue, "ECE201") == NULL);
+    check(70, true, strcmp(adminCatalogue.courses[1].code, "CSE101") == 0);
+    check(71, false, removeCourse(&adminCatalogue, "XYZ999"));
+
     return 0;
 }

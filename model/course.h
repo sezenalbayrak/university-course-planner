@@ -59,4 +59,6 @@ const Course *findCourseByCode(const Catalogue *catalogue, const char *code); /*
 bool courseHasLab(const Course *course); /* Dersin minimum bir labı olup olmadığını kontrol eder. */
 bool isValidGroup(const Course *course, int groupNumber, GroupType groupType); /* Bu numara, bu derste istenen tipte geçerli bir grup mu? */
 Course *findCourseForUpdate(Catalogue *catalogue, const char *code); /* Admin modu için findCourseByCode. Verileri değiştirir, bu sebeple const kullanmıyoruz. */
+bool addCourse(Catalogue *catalogue, const Course *newCourse); /*Kataloğa ders eklenir. */
+bool removeCourse(Catalogue *catalogue, const char *code); /*katalogdan ders silinir. */
 #endif
