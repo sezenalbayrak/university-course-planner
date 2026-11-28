@@ -400,5 +400,20 @@ int main(void){
     check(70, true, strcmp(adminCatalogue.courses[1].code, "CSE101") == 0);
     check(71, false, removeCourse(&adminCatalogue, "XYZ999"));
 
+    Course adminCourse = altCourse;
+    Course busyCourse = robotics;
+
+    check(72, true, addGroup(&adminCourse, &newFriGroup));
+    check(73, true, adminCourse.groupCount == 4);
+    check(74, true, setGroupQuota(&adminCourse, 0, 50));
+    check(75, true, adminCourse.groups[0].quota == 50);
+    check(76, false, setGroupQuota(&adminCourse, 9, 50));
+    check(77, false, setGroupQuota(&adminCourse, 0, -5));
+    check(78, true, removeGroup(&adminCourse, 1));
+    check(79, true, adminCourse.groupCount == 3);
+    check(80, true, strcmp(adminCourse.groups[1].name, "Lab B") == 0);
+    check(81, false, removeGroup(&busyCourse, 3));
+    check(82, false, removeGroup(&adminCourse, 7));
+
     return 0;
 }

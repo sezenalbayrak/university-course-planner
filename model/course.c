@@ -94,3 +94,41 @@ bool removeCourse(Catalogue *catalogue, const char *code) {
     catalogue->courseCount--;
     return true;
 }
+
+bool addGroup(Course *course, const Group *newGroup) {
+    if (course->groupCount >=  MAX_GROUPS){
+        return false;
+    }
+
+    course->groups[course->groupCount] = *newGroup;
+    course->groupCount++;
+    return true;
+}
+
+bool setGroupQuota(Course *course, int groupNumber, int newQuota) {
+    if (((groupNumber < 0) || (groupNumber >= course->groupCount)) || (newQuota < 0)){
+        return false;
+    }
+
+    course->groups[groupNumber].quota = newQuota;
+    return true;
+}
+
+bool removeGroup(Course *course, int groupNumber) {
+    if ((groupNumber < 0) || (groupNumber >= course->groupCount)){
+        return false;
+    }
+
+    for (int i = 0; i < course->groupCount; i++){
+        if (course->groups[i].stuCount > 0){
+            return false;
+        }
+    }
+
+    for (int i = groupNumber; i < course->groupCount - 1; i++){
+        course->groups[i] = course->groups[i+1];
+    }
+
+    course->groupCount--;
+    return true;
+}

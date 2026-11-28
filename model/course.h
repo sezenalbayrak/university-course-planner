@@ -53,12 +53,26 @@ typedef struct {
 pass-by-value vs passing a pointer:
 NON-const --> we are giving the copy of the information so the actual information does not budge
 */
+
 bool timeSlotsOverlap(TimeSlot a, TimeSlot b); /*Bu fonksiyon zaten a ve b nin gerçek değerlerini değiştirmeyeceğinden const kullanmamıza gerek yok. */
+
 bool groupsConflict(const Group *a, const Group *b); /*fonksiyonun a ve b değerlerini değiştirme ihtimali var, yüzden const kullanıyoruz ki asıl değerler değişmesin. */
+
 const Course *findCourseByCode(const Catalogue *catalogue, const char *code); /*Katalogdan aranan dersi bulur. */
+
 bool courseHasLab(const Course *course); /* Dersin minimum bir labı olup olmadığını kontrol eder. */
+
 bool isValidGroup(const Course *course, int groupNumber, GroupType groupType); /* Bu numara, bu derste istenen tipte geçerli bir grup mu? */
+
 Course *findCourseForUpdate(Catalogue *catalogue, const char *code); /* Admin modu için findCourseByCode. Verileri değiştirir, bu sebeple const kullanmıyoruz. */
+
 bool addCourse(Catalogue *catalogue, const Course *newCourse); /*Kataloğa ders eklenir. */
+
 bool removeCourse(Catalogue *catalogue, const char *code); /*katalogdan ders silinir. */
+
+bool addGroup(Course *course, const Group *group); /*Derse yeni grup eklenir. */
+
+bool setGroupQuota(Course *course, int groupCount, int newQuota); /*Yeni eklenen grubun kontenjanı belirlenir. */
+
+bool removeGroup(Course *course, int groupNumber); /*Katalogdan grup çıkartmak için. */
 #endif
