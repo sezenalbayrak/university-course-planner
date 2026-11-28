@@ -166,3 +166,31 @@ bool canRegister(const RegistrationCheck *report) {
     }
     return false;
 }
+
+bool registerCourse(Student *s, Catalogue *catalogue, const char *code, int lectureNumber, int labNumber) {
+    Course *found = findCourseForUpdate(catalogue, code);
+    if (found == NULL){
+        return false;
+    }
+
+    if (s->registrationCount >= MAX_REGISTERED_COURSES){
+        return false;
+    }
+
+    RegistrationCheck report = checkRegistration(s, catalogue, found, lectureNumber, labNumber);
+    if (!(canRegister(&report))){
+        return false;
+    }
+
+    Registration *newReg = &s->registrations[s->registrationCount];
+    strcpy(newReg->courseCode, found->code);
+    newReg->lectureGroup = lectureNumber;
+    newReg->labGroup = labNumber;
+    s->registrationCount++;
+    found->groups[lectureNumber].stuCount++;
+    if (labNumber != -1){
+        found->groups[labNumber].stuCount++;
+    }
+
+    return true;
+}

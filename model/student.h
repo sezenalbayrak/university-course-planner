@@ -83,4 +83,7 @@ RegistrationCheck checkRegistration(const Student *s, const Catalogue *catalogue
 /* Checks if registration is possible based on the report. */
 bool canRegister(const RegistrationCheck *report);
 
+/* We are going to add the course to the registration. We need to change the actual information, therefore we are not using const. */
+bool registerCourse(Student *s, Catalogue *catalogue, const char *code, int lectureNumber, int labNumber); /* Dersi kayda ekleyeceğiz. Bilgilerin değişmesi gerekiyor, const kullanılmaz. */
+
 #endif

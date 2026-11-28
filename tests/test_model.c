@@ -324,5 +324,24 @@ int main(void){
 
     robotics.ects = 6;
 
+
+    Student enrollStudent = studentWithHistory; /* We are going to change the actual values, therefore we are copying the existing ones so that the other test do not get effected. */
+    Catalogue enrollCatalogue = testCatalogue;
+
+    check(42, true, registerCourse(&enrollStudent, &enrollCatalogue, "CSE101", 0, -1));
+    check(43, true, enrollStudent.registrationCount == 1);
+    check(44, true, strcmp(enrollStudent.registrations[0].courseCode, "CSE101") == 0);
+
+    const Course *enrolledCse101 = findCourseByCode(&enrollCatalogue, "CSE101");
+    check(45, true, enrolledCse101->groups[0].stuCount == 1);
+
+    check(46, false, registerCourse(&enrollStudent, &enrollCatalogue, "CSE101", 0, -1)); /* We are trying to register twice, which should fail. */
+    check(47, true, enrollStudent.registrationCount == 1);
+    check(48, false, registerCourse(&enrollStudent, &enrollCatalogue, "XYZ999", 0, -1)); 
+    check(49, true, registerCourse(&enrollStudent, &enrollCatalogue, "ECE201", 0, 1));
+
+    const Course *enrolledEce201 = findCourseByCode(&enrollCatalogue, "ECE201");
+    check(50, true, enrolledEce201->groups[1].stuCount == 1);
+
     return 0;
 }

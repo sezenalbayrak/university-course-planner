@@ -51,3 +51,13 @@ bool isValidGroup(const Course *course, int groupNumber, GroupType groupType) {
     }
     return false;
 }
+
+Course *findCourseForUpdate(Catalogue *catalogue, const char *code) {
+    for (int i = 0; i < catalogue->courseCount; i++){
+        if (strcmp(catalogue->courses[i].code, code) == 0){
+            return &catalogue->courses[i];
+        }
+    }
+    return NULL;
+}
+
