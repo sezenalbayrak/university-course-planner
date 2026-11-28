@@ -352,5 +352,41 @@ int main(void){
     check(57, true, enrolledEce201->groups[1].stuCount == 0);
     check(58, true, enrollStudent.registrationCount == 0);
 
+    check(59, true, findAlternativeGroup(&registeredStudent, &testCatalogue, &robotics, GROUP_LECTURE, 1, 3) == 0);
+    check(60, true, findAlternativeGroup(&registeredStudent, &testCatalogue, &robotics, GROUP_LAB, 2, 0) == 3);
+    check(61, true, findAlternativeGroup(&registeredStudent, &testCatalogue, &robotics, GROUP_LECTURE, 0, -1) == -1);
+
+    Course altCourse = {
+        .code = "ALT101",
+        .groups = {
+            {
+                .name = "L1",
+                .type = GROUP_LECTURE,
+                .quota = 30,
+                .stuCount = 0,
+                .timeSlots = { { MON, 8*60, 10*60 } },
+                .timeSlotCount = 1
+            },
+            {
+                .name = "Lab A",
+                .type = GROUP_LAB,
+                .quota = 20,
+                .stuCount = 0,
+                .timeSlots = { { MON, 9*60, 11*60 } },
+                .timeSlotCount = 1
+            },
+            {
+                .name = "Lab B",
+                .type = GROUP_LAB,
+                .quota = 20,
+                .stuCount = 0,
+                .timeSlots = { { THU, 8*60, 10*60 } },
+                .timeSlotCount = 1
+            },
+        },
+        .groupCount = 3
+    };
+    check(62, true, findAlternativeGroup(&newStudent, &testCatalogue, &altCourse, GROUP_LAB, -1, 0) == 2);
+
     return 0;
 }

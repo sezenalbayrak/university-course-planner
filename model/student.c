@@ -227,3 +227,31 @@ bool dropCourse(Student *s, Catalogue *catalogue, const char *code) {
 
     return true;
 }
+
+/* If the current group selection is not suitable, suggests a different group with the same group type. */
+int findAlternativeGroup(const Student *s, const Catalogue *catalogue, const Course *course, GroupType groupType, int currentGroupNumber, int otherGroupNumber) {
+    for (int i = 0; i < course->groupCount; i++){
+        if (course->groups[i].type != groupType){
+            continue;
+        }
+
+        if (i == currentGroupNumber){
+            continue;
+        }
+
+        if (isGroupFull(&course->groups[i])){
+            continue;
+        }
+
+        if (findConflictingCourse(s, catalogue, &course->groups[i]) != NULL){
+            continue;
+        }
+
+        if ((otherGroupNumber != -1) && (groupsConflict(&course->groups[i], &course->groups[otherGroupNumber]))){
+            continue;
+        }
+
+        return i;
+    }
+    return -1;
+}

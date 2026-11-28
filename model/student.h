@@ -89,4 +89,7 @@ bool registerCourse(Student *s, Catalogue *catalogue, const char *code, int lect
 /* Dropping a course. */
 bool dropCourse(Student *s, Catalogue *catalogue, const char *code); 
 
+/* If the current group selection is not suitable, suggests a different group with the same group type. */
+int findAlternativeGroup(const Student *s, const Catalogue *catalogue, const Course *course, GroupType groupType, int currentGroupNumber, int suggestedGroupNumber);
+
 #endif
