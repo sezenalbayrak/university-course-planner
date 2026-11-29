@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <string.h>
 #include "storage.h"
 
 /* Ders kataloğu oluşturur, dosya açamazsa false döndürür. */
@@ -56,6 +57,130 @@ bool saveStudent(const Student *s, const char *path) {
     for (int j = 0; j < s->previousCoursesCount; j++){
         const AcademicRecord *record = &s->previousCourses[j];
         fprintf(file, "RECORD|%s|%s|%d|%.2f\n", record->courseCode, record->courseName, record->ects, record->grade);
+    }
+
+    fclose(file);
+    return true;
+}
+
+/*Dosya satır satır okunur ve katalog yeniden oluturulur. */
+bool loadCatalogue(Catalogue *catalogue, const char *path) {
+    FILE *file = fopen(path, "r");
+
+    if (file == NULL) {
+    return false;
+    }
+
+    catalogue->courseCount = 0;
+    Course *currentCourse = NULL;
+    Group *currentGroup = NULL;
+
+    char line[256]; /* Her okunan satırın geçici olarak duracağı kutu. */
+
+    while (fgets(line, sizeof(line), file) != NULL) { /* fgets, dosyadan bir satır okuyup line'a yazar. Dosya sonuna gelince NULL döndürür. Döngü dosyadaki her satır için bir kere döner. */
+        line[strcspn(line, "\n")] = '\0'; /* Satır sonundaki \0 karakterini siler. */
+
+        if (line[0] == '\0') { /* İlk karakter \0 ise boş satırdır, atlar. */
+            continue;
+        }
+
+        if (strncmp(line, "COURSE|", 7) == 0) { /* Ders satırı: */
+            if (catalogue->courseCount >= MAX_COURSES_IN_CATALOGUE){
+                currentCourse = NULL;
+                currentGroup = NULL;
+                continue;
+            }
+
+            Course *course = &catalogue->courses[catalogue->courseCount];
+
+            Course emptyCourse = {0};
+            *course = emptyCourse;
+
+            int type;
+            int count = sscanf(line, "COURSE|%9[^|]|%39[^|]|%d|%d|%39[^\n]", course->code, course->name, &course->ects, &type, course->teacher);
+
+            if (count < 4){
+                currentCourse = NULL;
+                currentGroup = NULL;
+                continue;
+            }
+
+            course->type = type;
+            catalogue->courseCount++;
+            currentCourse = course;
+            currentGroup = NULL;
+        } 
+        else if (strncmp(line, "PREREQ|", 7) == 0) { /* Ön koşul satırı: */
+            if (currentCourse == NULL){
+                continue;
+            }
+
+            char code[CODE_LENGTH];
+            int count = sscanf(line, "PREREQ|%9[^\n]", code);
+
+            if (count == 1){
+                addPrerequisite(currentCourse, code);
+            }
+        } 
+        else if (strncmp(line, "GROUP|", 6) == 0) { /* Grup satırı: */
+            if (currentCourse == NULL){
+                continue;
+            }
+
+            if (currentCourse->groupCount >= MAX_GROUPS){
+                currentGroup = NULL;
+                continue;
+            }
+
+            Group *group = &currentCourse->groups[currentCourse->groupCount];
+
+            Group emptyGroup = {0};
+            *group = emptyGroup;
+
+            int type;
+            int count = sscanf(line, "GROUP|%39[^|]|%d|%d|%d", group->name, &type, &group->quota, &group->stuCount);
+
+            if (count != 4){
+                currentGroup = NULL;
+                continue;
+            }
+
+            group->type = type;
+            currentCourse->groupCount++;
+            currentGroup = group;
+        } 
+        else if (strncmp(line, "SLOT|", 5) == 0) { /* Zaman satırı: */
+            if (currentGroup == NULL){
+                continue;
+            }
+
+            if (currentGroup->timeSlotCount >= MAX_SLOTS){
+                continue;
+            }
+
+            char dayText[4], startText[TIME_TEXT_LENGTH], endText[TIME_TEXT_LENGTH];
+            int count = sscanf(line, "SLOT|%3[^|]|%5[^|]|%5[^\n]", dayText, startText, endText);
+
+            if (count != 3){
+                continue;
+            }
+
+            int dayNumber = dayFromString(dayText);
+            int startNumber = parseTime(startText);
+            int endNumber = parseTime(endText);
+
+            if ((dayNumber == -1) || (startNumber == -1) || (endNumber == -1)){
+                continue;
+            }
+
+            TimeSlot *slot = &currentGroup->timeSlots[currentGroup->timeSlotCount];
+
+            slot->day = dayNumber;
+            slot->startTime = startNumber;
+            slot->endTime = endNumber;
+
+            currentGroup->timeSlotCount++;
+        }
     }
 
     fclose(file);

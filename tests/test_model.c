@@ -449,5 +449,30 @@ int main(void){
 
     check(101, true, saveStudent(&studentWithHistory, "tests/out_student.txt"));
 
+    Catalogue loadedCatalogue;
+
+    check(102, true, loadCatalogue(&loadedCatalogue, "tests/out_catalogue.txt"));
+    check(103, true, loadedCatalogue.courseCount == 3);
+
+    const Course *loadedEce201 = findCourseByCode(&loadedCatalogue, "ECE201");
+
+    check(104, true, (loadedEce201 != NULL) && (loadedEce201->groupCount == 2));
+    check(105, true, (loadedEce201 != NULL) && (loadedEce201->groups[1].timeSlots[0].day == WED) && (loadedEce201->groups[1].timeSlots[0].startTime == 14*60));
+
+    const Course *loadedCse101 = findCourseByCode(&loadedCatalogue, "CSE101");
+
+    check(106, true, (loadedCse101 != NULL) && (loadedCse101->groups[0].quota == 30));
+    check(107, false, loadCatalogue(&loadedCatalogue, "tests/no_such_file.txt"));
+
+    check(108, true, saveCatalogue(&adminCatalogue, "tests/out_admin.txt"));
+
+    Catalogue loadedAdmin;
+
+    check(109, true, loadCatalogue(&loadedAdmin, "tests/out_admin.txt"));
+
+    const Course *foundCourse = findCourseByCode(&loadedAdmin, "ROB301");
+
+    check(110, true, (foundCourse != NULL) && (foundCourse->prereqCount == 1) && (strcmp(foundCourse->prereq[0], "ECE101") == 0));
+
     return 0;
 }

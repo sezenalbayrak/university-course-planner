@@ -9,5 +9,7 @@ bool saveCatalogue(const Catalogue *catalogue, const char *path);
 /* Bir text file'ına öğrenciyi kaydeder. */
 bool saveStudent(const Student *s, const char *path);
 
+/*Dosya satır satır okunur ve katalog yeniden oluturulur. */
+bool loadCatalogue(Catalogue *catalogue, const char *path);
 
 #endif
