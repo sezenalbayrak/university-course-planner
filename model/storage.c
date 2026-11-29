@@ -36,3 +36,28 @@ bool saveCatalogue(const Catalogue *catalogue, const char *path) {
     fclose(file);
     return true;
 }
+
+/* Bir text file'ına öğrenciyi kaydeder. */
+bool saveStudent(const Student *s, const char *path) {
+    FILE *file = fopen(path, "w");
+
+    if (file == NULL) {
+    return false;
+    }
+
+    fprintf(file, "\n");
+    fprintf(file, "STUDENT|%d|%s|%s|%s\n", s->id, s->name, s->department, s->semester);
+
+    for (int i = 0; i < s->registrationCount; i++){
+        const Registration *registration = &s->registrations[i];
+        fprintf(file, "REG|%s|%d|%d\n", registration->courseCode, registration->lectureGroup, registration->labGroup);
+    }
+
+    for (int j = 0; j < s->previousCoursesCount; j++){
+        const AcademicRecord *record = &s->previousCourses[j];
+        fprintf(file, "RECORD|%s|%s|%d|%.2f\n", record->courseCode, record->courseName, record->ects, record->grade);
+    }
+
+    fclose(file);
+    return true;
+}

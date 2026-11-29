@@ -447,5 +447,7 @@ int main(void){
 
     check(100, true, saveCatalogue(&testCatalogue, "tests/out_catalogue.txt"));
 
+    check(101, true, saveStudent(&studentWithHistory, "tests/out_student.txt"));
+
     return 0;
 }
