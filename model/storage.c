@@ -186,3 +186,58 @@ bool loadCatalogue(Catalogue *catalogue, const char *path) {
     fclose(file);
     return true;
 }
+
+/*Dosya satır satır okunur ve öğrenci yeniden oluşturulur. */
+bool loadStudent(Student *student, const char *path) {
+    FILE *file = fopen(path, "r");
+
+    if (file == NULL) {
+    return false;
+    }
+
+    Student emptyStudent = {0};
+    *student = emptyStudent;
+
+    char line[256]; 
+
+    while (fgets(line, sizeof(line), file) != NULL) { 
+        line[strcspn(line, "\n")] = '\0'; 
+
+        if (line[0] == '\0') { 
+            continue;
+        }
+
+        if (strncmp(line, "STUDENT|", 8) == 0) { 
+            sscanf(line, "STUDENT|%d|%29[^|]|%39[^|]|%19[^\n]", &student->id, student->name, student->department, student->semester);
+        } 
+        else if (strncmp(line, "REG|", 4) == 0) { 
+            if (student->registrationCount >= MAX_REGISTERED_COURSES){
+                continue;
+            }
+
+            Registration *reg = &student->registrations[student->registrationCount];
+
+            int count = sscanf(line, "REG|%9[^|]|%d|%d", reg->courseCode, &reg->lectureGroup, &reg->labGroup);
+
+            if (count == 3){
+                student->registrationCount++;
+            }
+        } 
+        else if (strncmp(line, "RECORD|", 7) == 0) { 
+            if (student->previousCoursesCount == MAX_TAKEN_COURSES){
+                continue;
+            }
+
+            AcademicRecord *record = &student->previousCourses[student->previousCoursesCount];
+
+            int count = sscanf(line, "RECORD|%9[^|]|%39[^|]|%d|%lf", record->courseCode, record->courseName, &record->ects, &record->grade);
+
+            if (count == 4){
+                student->previousCoursesCount++;
+            }
+        } 
+    }
+
+    fclose(file);
+    return true;
+}

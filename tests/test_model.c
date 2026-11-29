@@ -474,5 +474,19 @@ int main(void){
 
     check(110, true, (foundCourse != NULL) && (foundCourse->prereqCount == 1) && (strcmp(foundCourse->prereq[0], "ECE101") == 0));
 
+    Student loadedStudent; 
+
+    check(111, true, loadStudent(&loadedStudent, "tests/out_student.txt"));
+    check(112, true, loadedStudent.previousCoursesCount == 4);
+    check(113, true, strcmp(loadedStudent.name, studentWithHistory.name) == 0);
+    check(114, true, almostEqual(calculateGpa(&loadedStudent), 72.5/22.0));
+
+    Student loadedRegistered;
+
+    check(115, true, saveStudent(&registeredStudent, "tests/out_registered.txt"));
+    check(116, true, loadStudent(&loadedRegistered, "tests/out_registered.txt"));
+    check(117, true, (loadedRegistered.registrationCount == 2) && (loadedRegistered.registrations[0].labGroup == 1) && (loadedRegistered.registrations[1].labGroup == -1));
+    check(118, false, loadStudent(&loadedRegistered, "tests/no_such_file.txt"));
+
     return 0;
 }
