@@ -1,6 +1,9 @@
+#include <stdio.h>
 #include <stdbool.h>
 #include <string.h>
 #include "course.h"
+
+static const char *DAY_NAMES[] = { "MON", "TUE", "WED", "THU", "FRI" };
 
 bool timeSlotsOverlap(TimeSlot a, TimeSlot b) {
     if (a.day != b.day){
@@ -165,4 +168,47 @@ bool removePrerequisite(Course *course, const char *code) {
     }
     course->prereqCount--;
     return true;
+}
+
+const char *dayToString(Day day) {
+    if (day >= MON && day <= FRI){
+        return DAY_NAMES[day];
+    } else{
+        return "???";
+    }
+}
+
+int dayFromString(const char *text) {
+    for (int i = MON; i <= FRI; i++){
+        if (strcmp(DAY_NAMES[i], text) == 0){
+            return i;
+        }
+    }
+    return -1;
+}
+
+void formatTime(int minutes, char *out) {
+    int hour = minutes / 60;
+    int minute = minutes%60;
+
+    snprintf(out, TIME_TEXT_LENGTH, "%02d:%02d", hour, minute);
+}
+
+int parseTime(const char *text) {
+    int hour, minute;
+    int count = sscanf(text, "%d:%d", &hour, &minute);
+
+    if (count != 2){
+        return -1;
+    }
+
+    if (hour < 0 || hour > 23){
+        return -1;
+    }
+
+    if (minute < 0 || minute > 59){
+        return -1;
+    }
+
+    return hour*60 + minute;
 }

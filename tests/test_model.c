@@ -428,5 +428,21 @@ int main(void){
     check(90, false, addPrerequisite(&prereqCourse, "ROB301"));
     check(91, false, removePrerequisite(&prereqCourse, "XYZ999"));
 
+    check(92, true, strcmp(dayToString(WED), "WED") == 0);
+    check(93, true, dayFromString("THU") == THU);
+    check(94, true, dayFromString("ABC") == -1);
+
+    char timeText[TIME_TEXT_LENGTH];
+    formatTime(8*60, timeText);
+
+    check(95, true, strcmp(timeText, "08:00") == 0);
+
+    formatTime(14*60 + 30, timeText);
+
+    check(96, true, strcmp(timeText, "14:30") == 0);
+    check(97, true, parseTime("10:15") == 615);
+    check(98, true, parseTime("25:00") == -1);
+    check(99, true, parseTime("abc") == -1);
+
     return 0;
 }

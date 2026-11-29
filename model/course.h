@@ -8,6 +8,7 @@
 #define MAX_GROUPS 8
 #define MAX_PREREQ 3
 #define MAX_COURSES_IN_CATALOGUE 50
+#define TIME_TEXT_LENGTH 6
 
 typedef enum { MON, TUE, WED, THU, FRI } Day;
 typedef enum { GROUP_LECTURE, GROUP_LAB } GroupType;
@@ -79,4 +80,12 @@ bool removeGroup(Course *course, int groupNumber); /*Katalogdan grup çıkartmak
 bool addPrerequisite(Course *course, const char *code); /*Derse ön koşul eklenir. */
 
 bool removePrerequisite(Course *course, const char *code); /*Derste var olan bir ön koşulu kaldırır. */
+
+const char *dayToString(Day day); /*Enum olan gün bilgisini storage için string'e çevirir. */
+
+int dayFromString(const char *text); /*String olan gün'ü fonksiyona işleyebilmek için sayıya çevirir. */
+
+void formatTime(int minutes, char *out); /* Saatleri normalde 10*60 şeklinde tuttuğumuz için storage da printleyeceğimiz zaman 600 gözükmesi yerine 10:00 gözükmesi için kullanılır. */
+
+int parseTime(const char *text); /* formatTime'ın tam tersini yapar: 10:00 --> 600 */ 
 #endif
