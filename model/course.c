@@ -132,3 +132,37 @@ bool removeGroup(Course *course, int groupNumber) {
     course->groupCount--;
     return true;
 }
+
+bool addPrerequisite(Course *course, const char *code) {
+    if (course->prereqCount == MAX_PREREQ){
+        return false;
+    }
+    if (strcmp(course->code, code) == 0){
+        return false;
+    }
+    for (int i = 0; i < course->prereqCount; i++){
+        if (strcmp(course->prereq[i], code) == 0){
+            return false;
+        }
+    }
+    strcpy(course->prereq[course->prereqCount], code);
+    course->prereqCount++;
+    return true;
+}
+bool removePrerequisite(Course *course, const char *code) {
+    int index = -1;
+    for (int i = 0; i < course->prereqCount; i++){
+        if (strcmp(course->prereq[i], code) == 0){
+            index = i;
+            break;
+        }
+    }
+    if (index == -1){
+        return false;
+    }
+    for (int i = index; i < course->prereqCount-1; i++){
+        strcpy(course->prereq[i], course->prereq[i+1]);
+    }
+    course->prereqCount--;
+    return true;
+}

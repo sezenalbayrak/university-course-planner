@@ -37,7 +37,7 @@ typedef struct {
     char teacher[40];
     int ects;
     CourseType type;
-    char prereq[MAX_PREREQ][CODE_LENGTH];
+    char prereq[MAX_PREREQ][CODE_LENGTH]; /* Prereq zaten bir char dizisi, prereq[0] = M A T H 1 0 1, prereq[1] = M A T H 2 0 1*/
     int prereqCount;
     Group groups[MAX_GROUPS];
     int groupCount;
@@ -75,4 +75,8 @@ bool addGroup(Course *course, const Group *group); /*Derse yeni grup eklenir. */
 bool setGroupQuota(Course *course, int groupCount, int newQuota); /*Yeni eklenen grubun kontenjanı belirlenir. */
 
 bool removeGroup(Course *course, int groupNumber); /*Katalogdan grup çıkartmak için. */
+
+bool addPrerequisite(Course *course, const char *code); /*Derse ön koşul eklenir. */
+
+bool removePrerequisite(Course *course, const char *code); /*Derste var olan bir ön koşulu kaldırır. */
 #endif

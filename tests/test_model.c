@@ -132,6 +132,7 @@ int main(void){
     check(17, false, meetsPrerequisites(&newStudent, &onePrereqCourse));
 
     Course twoPrereqCourse = {
+        .code = "ROB301",
         .prereq = {
             {"ECE101"},
             {"ECE201"}
@@ -414,6 +415,18 @@ int main(void){
     check(80, true, strcmp(adminCourse.groups[1].name, "Lab B") == 0);
     check(81, false, removeGroup(&busyCourse, 3));
     check(82, false, removeGroup(&adminCourse, 7));
+
+    Course prereqCourse = twoPrereqCourse;
+
+    check(83, true, addPrerequisite(&prereqCourse, "MATH101"));
+    check(84, true, prereqCourse.prereqCount == 3);
+    check(85, false, addPrerequisite(&prereqCourse, "PHY101"));
+    check(86, true, removePrerequisite(&prereqCourse, "ECE101"));
+    check(87, true, prereqCourse.prereqCount == 2);
+    check(88, true, strcmp(prereqCourse.prereq[0], "ECE201") == 0);
+    check(89, false, addPrerequisite(&prereqCourse, "ECE201"));
+    check(90, false, addPrerequisite(&prereqCourse, "ROB301"));
+    check(91, false, removePrerequisite(&prereqCourse, "XYZ999"));
 
     return 0;
 }
