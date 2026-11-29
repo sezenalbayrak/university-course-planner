@@ -35,4 +35,5 @@ Requirements: a C compiler (gcc/clang), make and ncurses.
 make        # build the program
 make run    # build and run
 make clean  # remove compiled files
+make test   # run model tests (no ncurses needed)
 ```

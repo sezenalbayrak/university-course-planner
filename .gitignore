@@ -65,3 +65,5 @@ buil/
 .vscode/
 .idea/
 .DS_Store
+
+tests/out_*

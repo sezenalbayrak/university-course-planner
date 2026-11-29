@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "storage.h"
 #include "course.h"
 #include "student.h"
 
@@ -443,6 +444,8 @@ int main(void){
     check(97, true, parseTime("10:15") == 615);
     check(98, true, parseTime("25:00") == -1);
     check(99, true, parseTime("abc") == -1);
+
+    check(100, true, saveCatalogue(&testCatalogue, "tests/out_catalogue.txt"));
 
     return 0;
 }
