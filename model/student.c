@@ -80,14 +80,6 @@ bool isRegistered(const Student *s, const char *courseCode) {
     return false;
 }
 
-/*Checks if a spesific groups capacity is full or not. */
-bool isGroupFull(const Group *group) {
-    if (group->quota == group->stuCount){
-        return true;
-    }
-    return false;
-}
-
 /* Returns the registered course whose groups conflict with newGroup,
    or NULL if there is no conflict. */
 const Course *findConflictingCourse(const Student *s, const Catalogue *c, const Group *newGroup) {

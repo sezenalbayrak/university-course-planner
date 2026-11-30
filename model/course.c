@@ -212,3 +212,11 @@ int parseTime(const char *text) {
 
     return hour*60 + minute;
 }
+
+/*Checks if a spesific groups capacity is full or not. */
+bool isGroupFull(const Group *group) {
+    if (group->quota == group->stuCount){
+        return true;
+    }
+    return false;
+}

@@ -88,4 +88,6 @@ int dayFromString(const char *text); /*String olan gün'ü fonksiyona işleyebil
 void formatTime(int minutes, char *out); /* Saatleri normalde 10*60 şeklinde tuttuğumuz için storage da printleyeceğimiz zaman 600 gözükmesi yerine 10:00 gözükmesi için kullanılır. */
 
 int parseTime(const char *text); /* formatTime'ın tam tersini yapar: 10:00 --> 600*/ 
+
+bool isGroupFull(const Group *group); /*Checks if a spesific groups capacity is full or not. */
 #endif
