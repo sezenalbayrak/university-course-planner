@@ -167,3 +167,34 @@ ScheduleStats computeStats(const Schedule *schedule, const Course *courses[], in
     stats.hasFridayClass = hasClasses[FRI];
     return stats;
 }
+
+/* Calculates a 0-100 score for a timetable based on the student's preferences.
+   Starts from 100 and subtracts a penalty for each unwanted property. */
+int scoreSchedule(const ScheduleStats *scheduleStats, const Preferences *preferences) {
+    int score = 100;
+
+    if (preferences->avoidMorning){
+        score -= scheduleStats->morningClasses * PENALTY_MORNING;
+    }
+
+    score -= scheduleStats->lateClasses * PENALTY_LATE;
+
+    if (preferences->minimizeGaps){
+        score -= scheduleStats->gapMinutes * PENALTY_GAP_HOUR / 60;
+    }
+
+    if (preferences->maximizeFreeDays){
+        int fullDays = 5 - scheduleStats->freeDays;
+        score -= fullDays * PENALTY_BUSY_DAY;
+    }
+
+    if (preferences->keepFridayFree && scheduleStats->hasFridayClass){
+        score -= PENALTY_FRIDAY;
+    }
+
+    if (score < 0){
+        score = 0;
+    }
+
+    return score;
+}

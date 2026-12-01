@@ -587,5 +587,20 @@ int main(void){
     check(127, true, testScheduleStats.lateClasses == 0);
     check(128, true, testScheduleStats.hasFridayClass == false);
 
+    Preferences allPrefs = {true, true, true, true, 10*60, 18*60};
+    Preferences noPrefs = {false, false, false, false, 10*60, 18*60};
+
+    check(129, true, scoreSchedule(&testScheduleStats, &allPrefs) == 83);
+    check(130, true, scoreSchedule(&testScheduleStats, &noPrefs) == 100);
+
+    ScheduleStats stats2 = testScheduleStats;
+    stats2.hasFridayClass = true;
+
+    check(131, true, scoreSchedule(&stats2, &allPrefs) == 63);
+
+    ScheduleStats badStats = {.morningClasses = 30};
+
+    check(132, true, scoreSchedule(&badStats, &allPrefs) == 0);
+
     return 0;
 }

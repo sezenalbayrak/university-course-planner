@@ -55,4 +55,8 @@ int generateSchedules(const Course *courses[], int courseCount, ScheduleList *re
    for one timetable. Used for display and for the preference score. */
 ScheduleStats computeStats(const Schedule *schedule, const Course *courses[], int courseCount, const Preferences *preference);
 
+/* Calculates a 0-100 score for a timetable based on the student's preferences.
+   Starts from 100 and subtracts a penalty for each unwanted property. */
+int scoreSchedule(const ScheduleStats *scheduleStats, const Preferences *preferences);
+
 #endif
