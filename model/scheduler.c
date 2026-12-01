@@ -198,3 +198,29 @@ int scoreSchedule(const ScheduleStats *scheduleStats, const Preferences *prefere
 
     return score;
 }
+
+/* Scores every timetable in the list using the preferences
+   and sorts the list from the highest score to the lowest. */
+void rankSchedules(const Course *courses[], int courseCount, ScheduleList *scheduleList, const Preferences *preferences) {
+    for (int i = 0; i < scheduleList->scheduleCount; i++){
+        ScheduleStats stats = computeStats(&scheduleList->schedules[i], courses, courseCount, preferences);
+        int score = scoreSchedule(&stats, preferences);
+        scheduleList->schedules[i].score = score;
+    }
+
+    for (int i = 0; i < scheduleList->scheduleCount-1; i++){
+        int best = i;
+
+        for (int j = i+1; j < scheduleList->scheduleCount; j++){
+            if (scheduleList->schedules[j].score > scheduleList->schedules[best].score){
+                best = j;
+            }
+        }
+
+        if (best != i){
+            Schedule temp = scheduleList->schedules[i];
+            scheduleList->schedules[i] = scheduleList->schedules[best];
+            scheduleList->schedules[best] = temp;
+        }
+    }
+}

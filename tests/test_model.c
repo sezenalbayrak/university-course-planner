@@ -602,5 +602,12 @@ int main(void){
 
     check(132, true, scoreSchedule(&badStats, &allPrefs) == 0);
 
+    generateSchedules(plan1, 2, &list);
+    rankSchedules(plan1, 2, &list, &allPrefs);
+
+    check(133, true, list.schedules[0].score == 92);
+    check(134, true, list.schedules[1].score == 92);
+    check(135, true, list.schedules[4].score == 87);
+
     return 0;
 }

@@ -59,4 +59,8 @@ ScheduleStats computeStats(const Schedule *schedule, const Course *courses[], in
    Starts from 100 and subtracts a penalty for each unwanted property. */
 int scoreSchedule(const ScheduleStats *scheduleStats, const Preferences *preferences);
 
+/* Scores every timetable in the list using the preferences
+   and sorts the list from the highest score to the lowest. */
+void rankSchedules(const Course *courses[], int courseCount, ScheduleList *scheduleList, const Preferences *preferences);
+
 #endif
