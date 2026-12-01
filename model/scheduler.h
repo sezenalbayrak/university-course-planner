@@ -20,4 +20,9 @@ typedef struct {
     int scheduleCount;
 } ScheduleList;
 
+/* Finds conflict-free timetables for the given courses using backtracking.
+   Full groups are skipped. Stops after MAX_SCHEDULES timetables.
+   Returns the number of timetables found. */
+int generateSchedules(const Course *courses[], int courseCount, ScheduleList *result);
+
 #endif

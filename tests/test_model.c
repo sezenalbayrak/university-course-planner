@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "scheduler.h"
 #include "storage.h"
 #include "course.h"
 #include "student.h"
@@ -487,6 +488,55 @@ int main(void){
     check(116, true, loadStudent(&loadedRegistered, "tests/out_registered.txt"));
     check(117, true, (loadedRegistered.registrationCount == 2) && (loadedRegistered.registrations[0].labGroup == 1) && (loadedRegistered.registrations[1].labGroup == -1));
     check(118, false, loadStudent(&loadedRegistered, "tests/no_such_file.txt"));
+
+    Course schA = {
+        .code = "SCH1",
+        .groups = {
+            { "L1", GROUP_LECTURE, 30, 0, {{ MON, 8*60, 10*60 }}, 1},
+            { "L2", GROUP_LECTURE, 30, 0, {{ TUE, 10*60, 12*60 }}, 1}
+        },
+        .groupCount = 2
+    };
+
+    Course schB = {
+        .code = "SCH2",
+        .groups = {
+            { "L1", GROUP_LECTURE, 30, 0, {{ MON, 8*60, 10*60 }}, 1},
+            { "L2", GROUP_LECTURE, 30, 0, {{ WED, 12*60, 14*60 }}, 1},
+            { "L3", GROUP_LECTURE, 30, 0, {{ THU, 14*60, 16*60 }}, 1}
+        },
+        .groupCount = 3
+    };
+
+    Course schC = {
+        .code = "SCH3",
+        .groups = {
+            { "L1", GROUP_LECTURE, 30, 0, {{ FRI, 8*60, 10*60 }}, 1},
+            { "Lab A", GROUP_LAB, 20, 0, {{ FRI, 9*60, 11*60 }}, 1},
+            { "Lab B", GROUP_LAB, 20, 0, {{ FRI, 12*60, 14*60 }}, 1}
+        },
+        .groupCount = 3
+    };
+
+    ScheduleList list;
+    const Course *plan1[] = {&schA, &schB};
+
+    check(119, true, generateSchedules(plan1, 2, &list) == 5);
+    check(120, true, list.schedules[0].lectureGroups[0] == 0 && list.schedules[0].lectureGroups[1] == 1);
+
+    const Course *plan2[] = {&schC};
+
+    check(121, true, generateSchedules(plan2, 1, &list) == 1 && list.schedules[0].lectureGroups[0] == 0 && list.schedules[0].labGroups[0] == 2);
+
+    Course schCFull = schC;
+    schCFull.groups[2].stuCount = 20;
+    const Course *plan3[] = {&schCFull};
+
+    check(122, true, generateSchedules(plan3, 1,&list) == 0);
+
+    const Course *plan4[] = {&schA, &schC};
+
+    check(123, true, generateSchedules(plan4, 2, &list) == 2 && list.schedules[0].labGroups[0] == -1 && list.schedules[0].labGroups[1] == 2);
 
     return 0;
 }
