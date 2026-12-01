@@ -538,5 +538,54 @@ int main(void){
 
     check(123, true, generateSchedules(plan4, 2, &list) == 2 && list.schedules[0].labGroups[0] == -1 && list.schedules[0].labGroups[1] == 2);
 
+    Course statsCourseA = {
+        .name = "Digital",
+        .groups = {
+            {
+                .type = GROUP_LECTURE,
+                .timeSlots = {{ MON, 8*60, 10*60 }},
+                .timeSlotCount = 1
+            },
+            {
+                .type = GROUP_LAB,
+                .timeSlots = {{ MON, 12*60, 14*60 }},
+                .timeSlotCount = 1
+            }
+        },
+        .groupCount = 2
+    };
+
+    Course statsCourseB = {
+        .name = "Algorithms",
+        .groups = {
+            {
+                .type = GROUP_LECTURE,
+                .timeSlots = {{ TUE, 10*60, 12*60 }},
+                .timeSlotCount = 1
+            }
+        },
+        .groupCount = 1
+    };
+
+    const Course *planStats[] = {&statsCourseA, &statsCourseB};
+
+    Schedule scheduleStats = {
+        .lectureGroups = {0, 0},
+        .labGroups = {1, -1}
+    };
+
+    Preferences preferenceStats = {
+        .earliestStart = 10*60,
+        .latestEnd = 18*60
+    };
+
+    ScheduleStats testScheduleStats = computeStats(&scheduleStats, planStats, 2, &preferenceStats);
+
+    check(124, true, testScheduleStats.freeDays == 3);
+    check(125, true, testScheduleStats.gapMinutes == 120);
+    check(126, true, testScheduleStats.morningClasses == 1);
+    check(127, true, testScheduleStats.lateClasses == 0);
+    check(128, true, testScheduleStats.hasFridayClass == false);
+
     return 0;
 }

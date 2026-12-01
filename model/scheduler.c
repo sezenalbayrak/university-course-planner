@@ -97,3 +97,73 @@ int generateSchedules(const Course *courses[], int courseCount, ScheduleList *re
     placeCourse(courses, courseCount, 0, &current, result);
     return result->scheduleCount;
 }
+
+/* Calculates free days, gaps between classes, morning classes and late classes
+   for one timetable. Used for display and for the preference score. */
+ScheduleStats computeStats(const Schedule *schedule, const Course *courses[], int courseCount, const Preferences *preference) {
+    ScheduleStats stats = {0};
+
+    /* Array for every day of a week: */
+    int earliestStarts[5];
+    int latestEnds[5];
+    int totalMinutesInDay[5];
+    bool hasClasses[5];
+
+    for (Day day = MON; day <= FRI; day++){
+        earliestStarts[day] = 24*60;
+        latestEnds[day] = 0;
+        totalMinutesInDay[day] = 0;
+        hasClasses[day]= false;
+    }
+
+    for (int course = 0; course < courseCount; course++){
+        int lectureNumber = schedule->lectureGroups[course];
+        int labNumber = schedule->labGroups[course];
+
+        int groupNumbers[2] = {lectureNumber, labNumber};
+
+        for (int number = 0; number < 2; number++){
+            if (groupNumbers[number] == -1){
+                continue;
+            }
+            const Group *group = &courses[course]->groups[groupNumbers[number]];
+
+            for (int i = 0; i < group->timeSlotCount; i++){
+                Day day = group->timeSlots[i].day;
+                int start = group->timeSlots[i].startTime;
+                int end = group->timeSlots[i].endTime;
+
+                if (start < earliestStarts[day]){
+                    earliestStarts[day] = start;
+                }
+
+                if (end > latestEnds[day]){
+                    latestEnds[day] = end;
+                }
+
+                totalMinutesInDay[day] += end - start;
+                hasClasses[day] = true;
+
+                if (start < preference->earliestStart){
+                    stats.morningClasses++;
+                }
+
+                if (end > preference->latestEnd){
+                    stats.lateClasses++;
+                }
+            }
+        }
+    }
+
+    for (Day day = MON; day <= FRI; day++){
+        if (hasClasses[day] == false){
+            stats.freeDays++;
+        } 
+        else{
+            stats.gapMinutes += latestEnds[day] - earliestStarts[day] - totalMinutesInDay[day];
+        }
+    }
+
+    stats.hasFridayClass = hasClasses[FRI];
+    return stats;
+}
