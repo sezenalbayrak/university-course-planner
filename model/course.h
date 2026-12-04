@@ -13,6 +13,7 @@
 typedef enum { MON, TUE, WED, THU, FRI } Day;
 typedef enum { GROUP_LECTURE, GROUP_LAB } GroupType;
 typedef enum { COURSE_MANDATORY, COURSE_ELECTIVE } CourseType;
+typedef enum { SORT_BY_CODE, SORT_BY_NAME, SORT_BY_ECTS } SortField;
 
 /*One weekly meeting of a group. Times are minutes since midnight (10:00 = 600)*/
 typedef struct {
@@ -49,6 +50,22 @@ typedef struct {
     Course courses[MAX_COURSES_IN_CATALOGUE];
     int courseCount;
 } Catalogue;
+
+/* Which catalogue courses to show and in which order, after search and filter.
+   Holds indexes into the catalogue, the catalogue itself is never changed. */
+typedef struct {
+    int courseNumbers[MAX_COURSES_IN_CATALOGUE];
+    int courseCount;
+} CourseList;
+
+/* Search and filter options chosen on the catalogue screen.
+   An empty search text or a type of -1 means "no filter". */
+typedef struct {
+    char search[40];
+    int courseType;
+    bool onlyAvailable;
+} CourseFilter;
+
 
 /*
 pass-by-value vs passing a pointer:
@@ -90,4 +107,7 @@ void formatTime(int minutes, char *out); /* Saatleri normalde 10*60 şeklinde tu
 int parseTime(const char *text); /* formatTime'ın tam tersini yapar: 10:00 --> 600*/ 
 
 bool isGroupFull(const Group *group); /*Checks if a spesific groups capacity is full or not. */
+
+CourseList filterCatalogue(const Catalogue *catalogue, const CourseFilter *courseFilter); /* Returns the catalogue courses that match the filter, in catalogue order. */
+
 #endif

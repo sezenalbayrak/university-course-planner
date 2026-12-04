@@ -215,8 +215,51 @@ int parseTime(const char *text) {
 
 /*Checks if a spesific groups capacity is full or not. */
 bool isGroupFull(const Group *group) {
-    if (group->quota == group->stuCount){
+    if (group->quota <= group->stuCount){
         return true;
     }
     return false;
+}
+
+/* Returns true if the course passes every rule of the filter. */
+static bool courseMatchesFilter(const Course *course, const CourseFilter *courseFilter) {
+    if (courseFilter->search[0] != '\0'){
+        if (strstr(course->code, courseFilter->search) == NULL && strstr(course->name, courseFilter->search) == NULL){
+            return false;
+        }
+    }
+
+    if (courseFilter->courseType != -1){
+        if (courseFilter->courseType != course->type){
+            return false;
+        }
+    }
+
+    bool available = false;
+    if (courseFilter->onlyAvailable){
+        for (int i = 0; i < course->groupCount; i++){
+            if (course->groups[i].type ==  GROUP_LECTURE && isGroupFull(&course->groups[i]) == false){
+                available = true;
+                break;
+            }
+        }
+        if (available == false){
+            return false;
+        }
+    }
+    return true;
+}
+
+/* Returns the catalogue courses that match the filter, in catalogue order. */
+CourseList filterCatalogue(const Catalogue *catalogue, const CourseFilter *courseFilter) {
+    CourseList courseList = {0};
+
+    for (int i = 0; i < catalogue->courseCount; i++){
+        if (!(courseMatchesFilter(&catalogue->courses[i], courseFilter))){
+            continue;
+        }
+        courseList.courseNumbers[courseList.courseCount] = i;
+        courseList.courseCount++;
+    }
+    return courseList;
 }
