@@ -110,4 +110,6 @@ bool isGroupFull(const Group *group); /*Checks if a spesific groups capacity is 
 
 CourseList filterCatalogue(const Catalogue *catalogue, const CourseFilter *courseFilter); /* Returns the catalogue courses that match the filter, in catalogue order. */
 
+void sortCourseList(const Catalogue *catalogue, CourseList *list, SortField field); /* Sorts the course list in ascending order by the chosen field. Only the list is reordered, the catalogue does not change. */
+
 #endif

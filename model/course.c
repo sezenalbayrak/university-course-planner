@@ -263,3 +263,40 @@ CourseList filterCatalogue(const Catalogue *catalogue, const CourseFilter *cours
     }
     return courseList;
 }
+
+/* Compares two courses by the given field.
+   Negative: a comes first, 0: equal, positive: b comes first. */
+static int compareCourses(const Course *courseA, const Course *courseB, SortField field) {
+    if (field == SORT_BY_CODE){
+        return strcmp(courseA->code, courseB->code);
+    }
+
+    if (field == SORT_BY_NAME){
+        return strcmp(courseA->name, courseB->name);
+    }
+
+    if (field == SORT_BY_ECTS){
+        return courseA->ects - courseB->ects;
+    }
+    return 0;
+}
+
+/* Sorts the course list in ascending order by the chosen field.
+   Only the list is reordered, the catalogue does not change. */
+void sortCourseList(const Catalogue *catalogue, CourseList *list, SortField field) {
+    for (int i = 0; i < list->courseCount-1; i++){
+        int smallest = i;
+
+        for (int j = i+1; j < list->courseCount; j++){
+            if(compareCourses(&catalogue->courses[list->courseNumbers[j]], &catalogue->courses[list->courseNumbers[smallest]], field) < 0){
+                smallest = j;
+            } 
+        }
+
+        if (smallest != i){
+            int temp = list->courseNumbers[i];
+            list->courseNumbers[i] = list->courseNumbers[smallest];
+            list->courseNumbers[smallest] = temp;
+        }
+    }
+}
