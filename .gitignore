@@ -67,3 +67,5 @@ buil/
 .DS_Store
 
 tests/out_*
+
+*.dSYM/

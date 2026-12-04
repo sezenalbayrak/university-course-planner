@@ -230,7 +230,7 @@ static bool courseMatchesFilter(const Course *course, const CourseFilter *course
     }
 
     if (courseFilter->courseType != -1){
-        if (courseFilter->courseType != course->type){
+        if (courseFilter->courseType != (int)course->type){
             return false;
         }
     }

@@ -609,5 +609,130 @@ int main(void){
     check(134, true, list.schedules[1].score == 92);
     check(135, true, list.schedules[4].score == 87);
 
+    Catalogue listCatalogue = {
+        .courses = {
+            {
+                .code = "ECE201",
+                .name = "Digital Systems",
+                .ects = 6,
+                .type = COURSE_MANDATORY,
+                .groups = {
+                    { .name = "L1", .type = GROUP_LECTURE, .quota = 30, .stuCount = 30 }
+                },
+                .groupCount = 1
+            },
+            {
+                .code = "CSE101",
+                .name = "Algorithms",
+                .ects = 4,
+                .type = COURSE_ELECTIVE,
+                .groups = {
+                    { .name = "L1", .type = GROUP_LECTURE, .quota = 30, .stuCount = 10 }
+                },
+                .groupCount = 1
+            },
+            {
+                .code = "MATH101",
+                .name = "Calculus 1",
+                .ects = 5,
+                .type = COURSE_MANDATORY,
+                .groups = {
+                    { .name = "L1", .type = GROUP_LECTURE, .quota = 30, .stuCount = 0 }
+                },
+                .groupCount = 1
+            },
+            {
+                .code = "CSE202",
+                .name = "Human Computer Interaction",
+                .ects = 3,
+                .type = COURSE_ELECTIVE,
+                .groups = {
+                    { .name = "L1", .type = GROUP_LECTURE, .quota = 30, .stuCount = 30 },
+                    { .name = "Lab A", .type = GROUP_LAB, .quota = 20, .stuCount = 0 }
+                },
+                .groupCount = 2
+            }
+        },
+        .courseCount = 4
+    };
+
+    CourseFilter noFilter = {
+        .search = "",
+        .courseType = -1,
+        .onlyAvailable = false
+    };
+
+    CourseList allCourses = filterCatalogue(&listCatalogue, &noFilter);
+
+    check(136, true, allCourses.courseCount == 4);
+
+    CourseFilter cseFilter = {
+        .search = "CSE",
+        .courseType = -1,
+        .onlyAvailable = false
+    };
+
+    CourseList cseCourses = filterCatalogue(&listCatalogue, &cseFilter);
+
+    check(137, true, cseCourses.courseCount == 2 && cseCourses.courseNumbers[0] == 1 && cseCourses.courseNumbers[1] == 3);
+
+    CourseFilter systemsFilter = {
+        .search = "Systems",
+        .courseType = -1,
+        .onlyAvailable = false
+    };
+
+    CourseList systemsCourses = filterCatalogue(&listCatalogue, &systemsFilter);
+
+    check(138, true, systemsCourses.courseCount == 1);
+
+    CourseFilter electiveFilter = {
+        .search = "",
+        .courseType = COURSE_ELECTIVE,
+        .onlyAvailable = false
+    };
+
+    CourseList electiveCourses = filterCatalogue(&listCatalogue, &electiveFilter);
+
+    check(139, true, electiveCourses.courseCount == 2);
+
+    CourseFilter availableFilter = {
+        .search = "",
+        .courseType = -1,
+        .onlyAvailable = true
+    };
+
+    CourseList availableCourses = filterCatalogue(&listCatalogue, &availableFilter);
+
+    check(140, true, availableCourses.courseCount == 2);
+
+    CourseFilter combinedFilter = {
+        .search = "",
+        .courseType = COURSE_ELECTIVE,
+        .onlyAvailable = true
+    };
+
+    CourseList combinedFilteredCourses = filterCatalogue(&listCatalogue, &combinedFilter);
+
+    check(141, true, combinedFilteredCourses.courseCount == 1);
+
+    CourseList ectsCourseList = allCourses;
+
+    sortCourseList(&listCatalogue, &ectsCourseList, SORT_BY_ECTS);
+
+    check(142, true, ectsCourseList.courseNumbers[0] == 3 && ectsCourseList.courseNumbers[1] == 1 && ectsCourseList.courseNumbers[2] == 2 && ectsCourseList.courseNumbers[3] == 0);
+
+    CourseList codeCourseList = allCourses;
+
+    sortCourseList(&listCatalogue, &codeCourseList, SORT_BY_CODE);
+
+    check(143, true, codeCourseList.courseNumbers[0] == 1 && codeCourseList.courseNumbers[1] == 3 && codeCourseList.courseNumbers[2] == 0 && codeCourseList.courseNumbers[3] == 2);
+
+    CourseList nameCourseList = allCourses;
+
+    sortCourseList(&listCatalogue, &nameCourseList, SORT_BY_NAME);
+
+    check(144, true, nameCourseList.courseNumbers[0] == 1 && nameCourseList.courseNumbers[1] == 2 && nameCourseList.courseNumbers[2] == 0 && nameCourseList.courseNumbers[3] == 3);
+
     return 0;
 }
