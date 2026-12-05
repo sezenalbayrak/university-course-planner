@@ -6,6 +6,7 @@
 #include "storage.h"
 #include "course.h"
 #include "student.h"
+#include "settings.h"
 
 void check(int testNumber, bool expected, bool actual){
     if (expected == actual) {
@@ -733,6 +734,32 @@ int main(void){
     sortCourseList(&listCatalogue, &nameCourseList, SORT_BY_NAME);
 
     check(144, true, nameCourseList.courseNumbers[0] == 1 && nameCourseList.courseNumbers[1] == 2 && nameCourseList.courseNumbers[2] == 0 && nameCourseList.courseNumbers[3] == 3);
+
+    Settings defaultSet = defaultSettings();
+
+    check(145, true, defaultSet.colorsEnabled == true && defaultSet.showAsciiArt == true && defaultSet.defaultSort == SORT_BY_CODE && defaultSet.confirmDrop == true && defaultSet.autoSave == true);
+
+    Settings saved = defaultSettings();
+
+    saved.colorsEnabled = false;
+    saved.showAsciiArt = false;
+    saved.defaultSort =  SORT_BY_ECTS;
+    saved.confirmDrop = false;
+    saved.autoSave = false;
+
+    bool isSaved = saveSettings(&saved, "tests/out_settings.txt");
+
+    Settings loaded;
+
+    bool isLoaded = loadSettings(&loaded, "tests/out_settings.txt");
+
+    check(146, true, isLoaded == true && isSaved == true && loaded.colorsEnabled == saved.colorsEnabled && loaded.showAsciiArt == saved.showAsciiArt && loaded.defaultSort == saved.defaultSort && loaded.confirmDrop == saved.confirmDrop && loaded.autoSave == saved.autoSave);
+
+    Settings reverseSet = saved;
+
+    bool isReverse = loadSettings(&reverseSet, "tests/no_such_file.txt");
+
+    check(147, true, isReverse == false && defaultSet.colorsEnabled == reverseSet.colorsEnabled && defaultSet.showAsciiArt == reverseSet.showAsciiArt && defaultSet.defaultSort == reverseSet.defaultSort && defaultSet.confirmDrop == reverseSet.confirmDrop && defaultSet.autoSave == reverseSet.autoSave);
 
     return 0;
 }
