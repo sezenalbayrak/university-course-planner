@@ -1,0 +1,46 @@
+/* app_state.h
+   Everything the application knows at a given moment.
+   The controller changes it; the view only reads it to draw.
+   No ncurses here. */
+#ifndef APP_STATE_H
+#define APP_STATE_H
+
+#include "course.h"
+#include "student.h"
+#include "settings.h"
+#include "scheduler.h"
+
+#define CATALOGUE_FILE "data/catalogue.txt"
+#define STUDENT_FILE "data/student.txt"
+#define SETTINGS_FILE "data/settings.txt"
+
+typedef enum { SCREEN_DASHBOARD, SCREEN_CATALOGUE, SCREEN_COURSE_DETAILS, SCREEN_TIMETABLES, SCREEN_GENERATOR, SCREEN_HISTORY, SCREEN_ADMIN, SCREEN_SETTINGS} Screens;
+
+/* Whole application state. Kept outside the view so that switching
+   views (text <-> GUI) does not lose any data. */
+typedef struct {
+    /* --- Data loaded from files --- */
+    Catalogue catalogue;
+    Student student;
+    Settings settings;
+    /* --- Navigation --- */
+    Screens currentScreen;
+    bool running;
+    bool adminMode;
+    /* --- Catalogue screen --- */
+    CourseFilter filter;
+    SortField sortField;
+    CourseList visibleCourses;
+    int selectedRow;
+    /* --- Course details screen --- */
+    int detailCourse; /* Dersin index'i */
+    int selectedGroup;
+    /* --- Schedule generator --- */
+    Preferences preferences;
+    ScheduleList schedules;
+    int shownSchedule;
+    /* --- Feedback --- */
+    char message[100];
+} AppState;
+
+#endif
