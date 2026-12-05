@@ -761,5 +761,17 @@ int main(void){
 
     check(147, true, isReverse == false && defaultSet.colorsEnabled == reverseSet.colorsEnabled && defaultSet.showAsciiArt == reverseSet.showAsciiArt && defaultSet.defaultSort == reverseSet.defaultSort && defaultSet.confirmDrop == reverseSet.confirmDrop && defaultSet.autoSave == reverseSet.autoSave);
 
+    Catalogue demoCatalogue;
+    bool isDemoCatalogueLoaded = loadCatalogue(&demoCatalogue, "data/catalogue.txt");
+
+    check(148, true, isDemoCatalogueLoaded && demoCatalogue.courseCount == 9);
+
+    /* 149: the demo student file loads with 13 past courses, 2 registrations
+       and a GPA of 182 / 80 = 2.275 */
+    Student demoStudent;
+    bool isDemoStudentLoaded = loadStudent(&demoStudent, "data/student.txt");
+
+    check(149, true, isDemoStudentLoaded && demoStudent.previousCoursesCount == 13 && demoStudent.registrationCount == 2 && almostEqual(calculateGpa(&demoStudent), 182.0 / 80.0));
+
     return 0;
 }
