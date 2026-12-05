@@ -59,7 +59,7 @@ dkms.conf
 planner
 planner.exe
 test_model
-buil/
+build/
 
 # Editor and OS specific files
 .vscode/
@@ -69,3 +69,5 @@ buil/
 tests/out_*
 
 *.dSYM/
+
+data/settings.txt

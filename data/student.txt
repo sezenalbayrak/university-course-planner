@@ -1,4 +1,7 @@
+
 STUDENT|310206026|Sezen Albayrak|Electronics Engineering|Fall 2026
+REG|EE313|0|-1
+REG|EE323|1|-1
 RECORD|MATH141|Basic Calculus 1|5|3.50
 RECORD|MATH142|Basic Calculus 2|6|2.50
 RECORD|MATH255|Differential Equations|6|3.00
@@ -12,5 +15,3 @@ RECORD|EE201|Circuit Analysis 1|7|3.50
 RECORD|EE202|Circuit Analysis 2|7|2.50
 RECORD|EE212|Electronics 1|6|2.50
 RECORD|EE222|Electromagnetic Theory 1|6|2.00
-REG|EE313|0|-1
-REG|EE323|1|-1

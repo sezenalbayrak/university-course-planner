@@ -14,6 +14,8 @@
 #define STUDENT_FILE "data/student.txt"
 #define SETTINGS_FILE "data/settings.txt"
 
+#define MENU_ITEM_COUNT 7
+
 typedef enum { SCREEN_DASHBOARD, SCREEN_CATALOGUE, SCREEN_COURSE_DETAILS, SCREEN_TIMETABLES, SCREEN_GENERATOR, SCREEN_HISTORY, SCREEN_ADMIN, SCREEN_SETTINGS} Screens;
 
 /* Whole application state. Kept outside the view so that switching
@@ -27,6 +29,7 @@ typedef struct {
     Screens currentScreen;
     bool running;
     bool adminMode;
+    int menuRow; /* highlighted item on the dashboard menu */
     /* --- Catalogue screen --- */
     CourseFilter filter;
     SortField sortField;
