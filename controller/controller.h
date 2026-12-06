@@ -11,4 +11,6 @@ void handleAction(AppState *appState, const Action action, const View *view);
 
 bool runApp(AppState *appState, const View *view);
 
+bool courseHasFreePlace(const Course *course);
+
 #endif

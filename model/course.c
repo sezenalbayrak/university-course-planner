@@ -235,17 +235,8 @@ static bool courseMatchesFilter(const Course *course, const CourseFilter *course
         }
     }
 
-    bool available = false;
-    if (courseFilter->onlyAvailable){
-        for (int i = 0; i < course->groupCount; i++){
-            if (course->groups[i].type ==  GROUP_LECTURE && isGroupFull(&course->groups[i]) == false){
-                available = true;
-                break;
-            }
-        }
-        if (available == false){
-            return false;
-        }
+    if (courseFilter->onlyAvailable == true && !courseHasFreePlace(course)){
+        return false;
     }
     return true;
 }
@@ -299,4 +290,17 @@ void sortCourseList(const Catalogue *catalogue, CourseList *list, SortField fiel
             list->courseNumbers[smallest] = temp;
         }
     }
+}
+
+/* Returns true if at least one lecture group of the course still has
+   free places. Labs are not counted: a course is open if you can
+   join one of its lectures. */
+bool courseHasFreePlace(const Course *course) {
+    for (int i = 0; i < course->groupCount; i++){
+        if (course->groups[i].type ==  GROUP_LECTURE && isGroupFull(&course->groups[i]) == false){
+            return true;
+        }
+    }
+    return false;
+
 }

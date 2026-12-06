@@ -9,6 +9,10 @@ static const char *MENU_LABELS[MENU_ITEM_COUNT] = { "Course Catalogue", "Weekly 
 
 static const char *SCREEN_TITLES[8] = { "Dashboard", "Course Catalogue", "Course Details", "Weekly Timetable", "Schedule Generator", "Academic History", "Admin Mode", "Settings" };
 
+static const char *SORT_NAMES[3] = { "Code", "Name", "ECTS" };
+
+static const char *COURSE_TYPE_NAMES[2] = { "Mandatory", "Elective" };
+
 /* Starts ncurses: no line buffering, no echo, arrow keys on,
    cursor hidden, colours if the terminal supports them. */
 static bool textInit(void) {
@@ -55,6 +59,42 @@ static Action textGetAction(void) {
     }
 }
 
+/* Draws the dashboard menu, the selected row highlighted. */
+static void drawDashboard(const AppState *appState) {
+    for (int i = 0; i < MENU_ITEM_COUNT; i++){
+            if (i == appState->menuRow){
+                attron(A_REVERSE);
+            }
+            mvprintw(2+i, 4, "%s", MENU_LABELS[i]);
+            attroff(A_REVERSE);
+    }
+}
+
+/* Draws the catalogue screen: the current search / filter / sort
+   settings, a table of the visible courses with the selected row
+   highlighted, and a key help line. */
+static void drawCatalogue(const AppState *appState) {
+    mvprintw(1, 2, "Search: %s   Type: %s   Only available: %s   Sort: %s", appState->filter.search, appState->filter.courseType == -1 ? "All" : COURSE_TYPE_NAMES[appState->filter.courseType], appState->filter.onlyAvailable == true ? "on" : "off", SORT_NAMES[appState->sortField]);
+    attron(A_BOLD);
+    mvprintw(3, 2, "%-8s %-34s %4s  %-10s %s", "CODE", "NAME", "ECTS", "TYPE", "STATUS");
+    attroff(A_BOLD);
+
+    if (appState->visibleCourses.courseCount == 0){
+        mvprintw(4, 2, "No courses match. Press / to change the search or f / a to change the filters.");
+    }
+    else{
+        for (int i = 0; i < appState->visibleCourses.courseCount; i++){
+            const Course *course = &appState->catalogue.courses[appState->visibleCourses.courseNumbers[i]];
+            if (i == appState->selectedRow){
+                attron(A_REVERSE);
+            }
+            mvprintw(4+i, 2, "%-8s %-34s %4d  %-10s %s", course->code, course->name, course->ects, COURSE_TYPE_NAMES[course->type], courseHasFreePlace(course) ? "Open" : "Full");
+            attroff(A_REVERSE);
+        }
+    }
+    mvprintw(LINES-2, 2, "%d courses   [/] search  [f] type  [a] available  [s] sort  [Enter] details  [b] back", appState->visibleCourses.courseCount);
+}
+
 /* Draws the whole screen from the state: title, the current screen's
    content, and the message line at the bottom. */
 static void textDraw(const AppState *appState) {
@@ -65,13 +105,10 @@ static void textDraw(const AppState *appState) {
     attroff(A_BOLD);
 
     if (appState->currentScreen == SCREEN_DASHBOARD){
-        for (int i = 0; i < MENU_ITEM_COUNT; i++){
-            if (i == appState->menuRow){
-                attron(A_REVERSE);
-            }
-            mvprintw(2+i, 4, "%s", MENU_LABELS[i]);
-            attroff(A_REVERSE);
-        }
+        drawDashboard(appState);
+    }
+    else if (appState->currentScreen == SCREEN_CATALOGUE){
+        drawCatalogue(appState);
     }
     else{
         mvprintw(2, 4, "This screen is not ready yet. Press b to go back.");
@@ -118,3 +155,4 @@ const View TEXT_VIEW = {
     .askText = textAskText,
     .confirm = textConfirm
 };
+

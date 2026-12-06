@@ -118,6 +118,67 @@ bool runApp(AppState *appState, const View *view) {
     return true;
 }
 
+/* Handles an action on the catalogue screen: move the cursor, search,
+   change the type filter, the "only available" switch or the sort order,
+   and open the details of the selected course. */
+static void handleCatalogue(AppState *appState, Action action, const View *view) {
+    if (action == ACTION_UP){
+        if (appState->selectedRow > 0){
+            appState->selectedRow--;
+        }
+    }
+    else if (action == ACTION_DOWN){
+        if (appState->selectedRow < appState->visibleCourses.courseCount-1){
+            appState->selectedRow++;
+        }
+    }
+    else if (action == ACTION_SELECT){
+        if (appState->visibleCourses.courseCount > 0){
+            appState->detailCourse = appState->visibleCourses.courseNumbers[appState->selectedRow];
+            appState->selectedGroup = 0;
+            appState->currentScreen = SCREEN_COURSE_DETAILS;
+        }
+    }
+    else if (action == ACTION_SEARCH){
+        view->askText("Search code or name (empty to clear): ", appState->filter.search, sizeof(appState->filter.search));
+        appState->selectedRow = 0;
+        renewCatalogueList(appState);
+    }
+    else if (action == ACTION_FILTER){
+        if (appState->filter.courseType == -1){
+            appState->filter.courseType = COURSE_MANDATORY;
+        }
+        else if (appState->filter.courseType == COURSE_MANDATORY){
+            appState->filter.courseType = COURSE_ELECTIVE;
+        }
+        else{
+            appState->filter.courseType = -1;
+        }
+        appState->selectedRow = 0;
+        renewCatalogueList(appState);
+    }
+    else if (action == ACTION_TOGGLE_AVAILABLE){
+        appState->filter.onlyAvailable = !appState->filter.onlyAvailable;
+        appState->selectedRow = 0;
+        renewCatalogueList(appState);
+    }
+    else if (action == ACTION_SORT){
+        if (appState->sortField == SORT_BY_CODE){
+            appState->sortField = SORT_BY_NAME;
+        }
+        else if (appState->sortField == SORT_BY_NAME){
+            appState->sortField = SORT_BY_ECTS;
+        }
+        else{
+            appState->sortField = SORT_BY_CODE;
+        }
+        renewCatalogueList(appState);
+    }
+    else if (action == ACTION_BACK){
+        appState->currentScreen = SCREEN_DASHBOARD;
+    }
+}
+
 /* Changes the state according to one user action on the current screen.
    May ask the view for text or a yes/no answer (search, confirm drop). */
 void handleAction(AppState *appState, const Action action, const View *view) {
@@ -133,11 +194,13 @@ void handleAction(AppState *appState, const Action action, const View *view) {
     if (appState->currentScreen == SCREEN_DASHBOARD){
         handleDashboard(appState, action);
     }
+    else if (appState->currentScreen == SCREEN_CATALOGUE){
+        handleCatalogue(appState, action, view);
+    }
     else{
         if (action == ACTION_BACK){
             appState->currentScreen = SCREEN_DASHBOARD;
         }
     }
-
-    (void)view;
 }
+

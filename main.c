@@ -1,7 +1,6 @@
 /* main.c
    Entry point: creates the application state, loads the data and
    runs the planner with the text (ncurses) view. */
-#include <ncurses.h>
 #include <stdio.h>
 #include "controller.h"
 #include "text_view.h"

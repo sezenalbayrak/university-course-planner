@@ -112,4 +112,9 @@ CourseList filterCatalogue(const Catalogue *catalogue, const CourseFilter *cours
 
 void sortCourseList(const Catalogue *catalogue, CourseList *list, SortField field); /* Sorts the course list in ascending order by the chosen field. Only the list is reordered, the catalogue does not change. */
 
+/* Returns true if at least one lecture group of the course still has
+   free places. Labs are not counted: a course is open if you can
+   join one of its lectures. */
+bool courseHasFreePlace(const Course *course);
+
 #endif
