@@ -38,6 +38,8 @@ typedef struct {
     /* --- Course details screen --- */
     int detailCourse; /* Dersin index'i */
     int selectedGroup;
+    int chosenLecture;
+    int chosenLab;
     /* --- Schedule generator --- */
     Preferences preferences;
     ScheduleList schedules;

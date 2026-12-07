@@ -136,6 +136,8 @@ static void handleCatalogue(AppState *appState, Action action, const View *view)
         if (appState->visibleCourses.courseCount > 0){
             appState->detailCourse = appState->visibleCourses.courseNumbers[appState->selectedRow];
             appState->selectedGroup = 0;
+            appState->chosenLab = -1;
+            appState->chosenLecture = -1;
             appState->currentScreen = SCREEN_COURSE_DETAILS;
         }
     }
@@ -179,6 +181,96 @@ static void handleCatalogue(AppState *appState, Action action, const View *view)
     }
 }
 
+static void doRegister(AppState *appState, const Course *course, int lectureNumber, int labNumber) {
+    bool control = registerCourse(&appState->student, &appState->catalogue, course->code, lectureNumber, labNumber);
+
+    if (control == true){
+        snprintf(appState->message, sizeof(appState->message), "Registered %s (%s).", course->code, course->groups[lectureNumber].name);
+        renewCatalogueList(appState);
+        if (appState->settings.autoSave){
+            saveAppData(appState);
+        }
+    }
+    else{
+        snprintf(appState->message, sizeof(appState->message), "Registration failed.");
+    }
+}
+
+/* Handles an action on the course details screen: move between groups,
+   choose a lecture or lab group, register, drop, or go back. */
+static void handleDetails(AppState *appState, Action action, const View *view) {
+    const Course *course = &appState->catalogue.courses[appState->detailCourse]; /* index'teki dersin adresi. */
+
+    if (action == ACTION_UP){
+        if (appState->selectedGroup > 0){
+            appState->selectedGroup--;
+        }
+    }
+
+    if (action == ACTION_DOWN){
+        if (appState->selectedGroup < course->groupCount-1){
+            appState->selectedGroup++;
+        }
+    }
+
+    if (action == ACTION_SELECT){
+        if (course->groups[appState->selectedGroup].type == GROUP_LECTURE){
+            appState->chosenLecture = appState->selectedGroup;
+        }
+        else if (course->groups[appState->selectedGroup].type == GROUP_LAB){
+            appState->chosenLab = appState->selectedGroup;
+        }
+    }
+    else if (action == ACTION_BACK){
+        appState->currentScreen = SCREEN_CATALOGUE;
+    }
+    else if (action == ACTION_REGISTER){
+        if (isRegistered(&appState->student, course->code)){
+            snprintf(appState->message, sizeof(appState->message), "You are already registered for %s.", course->code);
+            return;
+        }
+
+        if (appState->chosenLecture == -1){
+            snprintf(appState->message, sizeof(appState->message), "Choose a lecture group first: move with Up/Down and press Enter.");
+            return;
+        }
+
+        if (courseHasLab(course) && appState->chosenLab == -1){
+            snprintf(appState->message, sizeof(appState->message), "This course has a lab: choose a lab group too.");
+            return;
+        }
+
+        RegistrationCheck report = checkRegistration(&appState->student, &appState->catalogue, course, appState->chosenLecture, appState->chosenLab);
+        if (canRegister(&report)){
+            doRegister(appState, course, appState->chosenLecture, appState->chosenLab);
+            return;
+        }
+        else{
+            if (!(report.prereqOk)){
+                for (int i = 0; i < course->prereqCount; i++){
+                    if (!(hasPassedCourse(&appState->student, course->prereq[i]))){
+                        snprintf(appState->message, sizeof(appState->message), "Missing prerequisite: %s", course->prereq[i]);
+                        return;
+                    }
+                }
+            }
+            else if (!(report.ectsOk)){
+                snprintf(appState->message, sizeof(appState->message), "ECTS limit: %d + %d would exceed your limit of %d.", getRegisteredEcts(&appState->student, &appState->catalogue), course->ects, getEctsLimit(&appState->student));
+                return;
+            }
+            else if (!(report.quotaOk)){
+                snprintf(appState->message, sizeof(appState->message), "This group is full.");
+                return;
+            }
+            else if (!(report.noConflictOk)){
+                snprintf(appState->message, sizeof(appState->message), "Time conflict with %s.", report.conflictCourse->code);
+                return;
+            }
+        }
+    }
+    (void)view;
+}
+
 /* Changes the state according to one user action on the current screen.
    May ask the view for text or a yes/no answer (search, confirm drop). */
 void handleAction(AppState *appState, const Action action, const View *view) {
@@ -196,6 +288,9 @@ void handleAction(AppState *appState, const Action action, const View *view) {
     }
     else if (appState->currentScreen == SCREEN_CATALOGUE){
         handleCatalogue(appState, action, view);
+    }
+    else if (appState->currentScreen == SCREEN_COURSE_DETAILS){
+        handleDetails(appState, action, view);
     }
     else{
         if (action == ACTION_BACK){
