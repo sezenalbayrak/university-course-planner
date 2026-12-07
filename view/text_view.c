@@ -95,6 +95,62 @@ static void drawCatalogue(const AppState *appState) {
     mvprintw(LINES-2, 2, "%d courses   [/] search  [f] type  [a] available  [s] sort  [Enter] details  [b] back", appState->visibleCourses.courseCount);
 }
 
+/* Draws the course details screen: course information, prerequisites
+   (passed or missing), registration status, and a table of all groups
+   with their places and times. */
+static void drawDetails(const AppState *appState) {
+        const Course *course = &appState->catalogue.courses[appState->detailCourse];
+
+        attron(A_BOLD);
+        mvprintw(2, 2, "%s  %s", course->code, course->name);
+        attroff(A_BOLD);
+
+        mvprintw(3, 2, "Teacher: %s   ECTS: %d   Type: %s", course->teacher, course->ects, COURSE_TYPE_NAMES[course->type]);
+
+        mvprintw(4, 2, "Prerequisites: ");
+        if(course->prereqCount == 0){
+            printw("none");
+        }
+        else{
+            for (int i = 0; i < course->prereqCount; i++){
+                printw("%s (%s)", course->prereq[i], hasPassedCourse(&appState->student, course->prereq[i]) ? "passed" : "missing");
+            }
+        }
+
+        mvprintw(5, 2, "Status: %-16s Your ECTS: %d / %d", isRegistered(&appState->student, course->code) ? "registered" : "not registered", getRegisteredEcts(&appState->student, &appState->catalogue), getEctsLimit(&appState->student));
+
+        mvprintw(7, 2, "    %-12s  %-8s  %-8s  %s", "GROUP", "TYPE", "PLACES", "TIMES");
+        for (int i = 0; i < course->groupCount; i++){
+            const Group *group = &course->groups[i];
+
+            char places[12];
+            if (isGroupFull(group)){
+                snprintf(places, sizeof(places), "FULL");
+            }
+            else{
+                snprintf(places, sizeof(places), "%d/%d", group->stuCount, group->quota);
+            }
+
+            if (i == appState->selectedGroup){
+                attron(A_REVERSE);
+            }
+
+            mvprintw(8+i, 2, "%s %-12s  %-8s  %-8s  ", (i == appState->chosenLecture || i == appState->chosenLab) ? "[x]" : "[ ]", group->name, group->type == GROUP_LECTURE ? "Lecture" : "Lab", places);
+
+            for (int j = 0; j < group->timeSlotCount; j++){
+                char start[TIME_TEXT_LENGTH];
+                char end[TIME_TEXT_LENGTH];
+                formatTime(group->timeSlots[j].startTime, start);
+                formatTime(group->timeSlots[j].endTime, end);
+                printw("%s %s-%s  ", dayToString(group->timeSlots[j].day), start, end);
+            }
+
+            attroff(A_REVERSE);
+
+            mvprintw(LINES-2, 2, "[Up/Down] move  [Enter] choose group  [r] register  [d] drop  [b] back");
+        }
+}
+
 /* Draws the whole screen from the state: title, the current screen's
    content, and the message line at the bottom. */
 static void textDraw(const AppState *appState) {
@@ -109,6 +165,9 @@ static void textDraw(const AppState *appState) {
     }
     else if (appState->currentScreen == SCREEN_CATALOGUE){
         drawCatalogue(appState);
+    }
+    else if (appState->currentScreen == SCREEN_COURSE_DETAILS){
+        drawDetails(appState);
     }
     else{
         mvprintw(2, 4, "This screen is not ready yet. Press b to go back.");
