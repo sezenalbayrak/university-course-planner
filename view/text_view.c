@@ -13,6 +13,10 @@ static const char *SORT_NAMES[3] = { "Code", "Name", "ECTS" };
 
 static const char *COURSE_TYPE_NAMES[2] = { "Mandatory", "Elective" };
 
+#define TIMETABLE_FIRST_HOUR 8 /* İlk satırın sabiti */
+#define TIMETABLE_HOURS 11 /* Satır sayısı */
+#define TIMETABLE_DAYS 5 /* Sütun sayısı */
+
 /* Starts ncurses: no line buffering, no echo, arrow keys on,
    cursor hidden, colours if the terminal supports them. */
 static bool textInit(void) {
@@ -151,6 +155,66 @@ static void drawDetails(const AppState *appState) {
         }
 }
 
+/* Marks every hour of a group's time slots in the grid with the course code.
+   count[day][hour] says how many courses use that cell (2 or more = conflict). */
+static void markGroup(const Group *group, const char *code, const char *codes[TIMETABLE_DAYS][TIMETABLE_HOURS], int count[TIMETABLE_DAYS][TIMETABLE_HOURS]) {
+    for (int j = 0; j < group->timeSlotCount; j++){
+        TimeSlot slot = group->timeSlots[j]; /* Fonksiyona 2 boyutlu dizi verince içindekileri değiştirebilir, & gereksiz.*/
+        int hour = slot.startTime;
+        
+        while (hour < slot.endTime){
+            int row = hour/60-TIMETABLE_FIRST_HOUR;
+            if (row >= 0 && row < TIMETABLE_FIRST_HOUR){
+                codes[slot.day][row] = code;
+                count[slot.day][row]++;
+            }
+            hour += 60;
+        }
+    }
+}
+
+/* Draws the weekly timetable of the registered courses: one column per
+   day, one row per hour. Cells used by two courses show CONFLICT. */
+static void drawTimeTable(const AppState *appState) {
+    const char *codes[TIMETABLE_DAYS][TIMETABLE_HOURS] = {0};
+    int count[TIMETABLE_DAYS][TIMETABLE_HOURS] = {0};
+
+    for (int i = 0; i < appState->student.registrationCount; i++){
+        const Registration *reg = &appState->student.registrations[i];
+        const Course *course = findCourseByCode(&appState->catalogue, reg->courseCode);
+        if (course == NULL){
+            continue; /* Katalogda yok, atla */
+        }
+        markGroup(&course->groups[reg->lectureGroup], course->code, codes, count);
+        if (reg->labGroup != -1){
+            markGroup(&course->groups[reg->labGroup], course->code, codes, count);
+        }
+    }
+
+    /* Share the terminal width between the five days */
+    int colWidth = (COLS-9) / TIMETABLE_DAYS; 
+    /* Day names */
+    for (int d = 0; d < TIMETABLE_DAYS; d++){
+        mvprintw(2, 9+d*colWidth, "%s", dayToString(d));
+    }
+    /* One row per hour: the time, then each day's cell */
+    for (int h = 0; h < TIMETABLE_HOURS; h++){
+        int y = 3+h;
+        mvprintw(y, 2, "%02d:00", TIMETABLE_FIRST_HOUR+h);
+        for (int d = 0; d < TIMETABLE_DAYS; d++){
+            int x = 9+d*colWidth;
+            if (count[d][h] > 1){
+                mvprintw(y, x, "CONFLICT");
+            }
+            else if (count[d][h] == 1){
+                mvprintw(y, x, "%s", codes[d][h]);
+            }
+        }
+    }
+    /* Summary and keys */
+    mvprintw(LINES-2, 2, "Registered: %d / %d ECTS     [b] back", getRegisteredEcts(&appState->student, &appState->catalogue), getEctsLimit(&appState->student));
+}
+
 /* Draws the whole screen from the state: title, the current screen's
    content, and the message line at the bottom. */
 static void textDraw(const AppState *appState) {
@@ -168,6 +232,9 @@ static void textDraw(const AppState *appState) {
     }
     else if (appState->currentScreen == SCREEN_COURSE_DETAILS){
         drawDetails(appState);
+    }
+    else if (appState->currentScreen == SCREEN_TIMETABLES){
+        drawTimeTable(appState);
     }
     else{
         mvprintw(2, 4, "This screen is not ready yet. Press b to go back.");
@@ -214,4 +281,3 @@ const View TEXT_VIEW = {
     .askText = textAskText,
     .confirm = textConfirm
 };
-

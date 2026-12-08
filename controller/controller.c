@@ -340,6 +340,14 @@ static void handleDetails(AppState *appState, Action action, const View *view) {
     }
 }
 
+/* Handles an action on the weekly timetable: go back to the dashboard.
+   (Export is added later.) */
+static void handleTimetable(AppState *appState, Action action) {
+    if (action == ACTION_BACK){
+        appState->currentScreen = SCREEN_DASHBOARD;
+    }
+}
+
 /* Changes the state according to one user action on the current screen.
    May ask the view for text or a yes/no answer (search, confirm drop). */
 void handleAction(AppState *appState, const Action action, const View *view) {
@@ -361,10 +369,12 @@ void handleAction(AppState *appState, const Action action, const View *view) {
     else if (appState->currentScreen == SCREEN_COURSE_DETAILS){
         handleDetails(appState, action, view);
     }
+    else if (appState->currentScreen == SCREEN_TIMETABLES){
+        handleTimetable(appState, action);
+    }
     else{
         if (action == ACTION_BACK){
             appState->currentScreen = SCREEN_DASHBOARD;
         }
     }
 }
-
