@@ -309,6 +309,35 @@ static void handleDetails(AppState *appState, Action action, const View *view) {
             }
         }
     }
+    else if (action == ACTION_DROP){
+        if (!isRegistered(&appState->student, course->code)){
+            snprintf(appState->message, sizeof(appState->message), "You are not registered for %s.", course->code);
+            return;
+        }
+        if (appState->settings.confirmDrop){
+            char question[60];
+            snprintf(question, sizeof(question), "Drop %s?", course->code);
+            if (!view->confirm(question)){
+                snprintf(appState->message, sizeof(appState->message), "Drop cancelled.");
+                return;
+            }
+        }
+
+        bool isDropped = dropCourse(&appState->student, &appState->catalogue, course->code);
+
+        if (isDropped){
+            snprintf(appState->message, sizeof(appState->message), "Dropped %s.", course->code);
+            appState->chosenLecture = -1;
+            appState->chosenLab = -1;
+            renewCatalogueList(appState);
+            if (appState->settings.autoSave){
+                saveAppData(appState);
+            }
+        }
+        else{
+            snprintf(appState->message, sizeof(appState->message), "Could not drop %s.", course->code);
+        }
+    }
 }
 
 /* Changes the state according to one user action on the current screen.
