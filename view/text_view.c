@@ -17,6 +17,9 @@ static const char *COURSE_TYPE_NAMES[2] = { "Mandatory", "Elective" };
 #define TIMETABLE_HOURS 11 /* Satır sayısı */
 #define TIMETABLE_DAYS 5 /* Sütun sayısı */
 
+#define COURSE_COLORS 6
+#define CONFLICT_COLOR 7
+
 /* Starts ncurses: no line buffering, no echo, arrow keys on,
    cursor hidden, colours if the terminal supports them. */
 static bool textInit(void) {
@@ -28,6 +31,13 @@ static bool textInit(void) {
 
     if (has_colors()){
         start_color();
+        init_pair(1, COLOR_BLACK, COLOR_CYAN);
+        init_pair(2, COLOR_BLACK, COLOR_GREEN);
+        init_pair(3, COLOR_BLACK, COLOR_YELLOW);
+        init_pair(4, COLOR_BLACK, COLOR_MAGENTA);
+        init_pair(5, COLOR_BLACK, COLOR_BLUE);
+        init_pair(6, COLOR_BLACK, COLOR_WHITE);
+        init_pair(CONFLICT_COLOR, COLOR_WHITE, COLOR_RED);
     }
     return true;
 }
@@ -157,16 +167,17 @@ static void drawDetails(const AppState *appState) {
 
 /* Marks every hour of a group's time slots in the grid with the course code.
    count[day][hour] says how many courses use that cell (2 or more = conflict). */
-static void markGroup(const Group *group, const char *code, const char *codes[TIMETABLE_DAYS][TIMETABLE_HOURS], int count[TIMETABLE_DAYS][TIMETABLE_HOURS]) {
+static void markGroup(const Group *group, const char *code, const char *codes[TIMETABLE_DAYS][TIMETABLE_HOURS], int count[TIMETABLE_DAYS][TIMETABLE_HOURS], int registrationIndex, int owner[TIMETABLE_DAYS][TIMETABLE_HOURS]) {
     for (int j = 0; j < group->timeSlotCount; j++){
         TimeSlot slot = group->timeSlots[j]; /* Fonksiyona 2 boyutlu dizi verince içindekileri değiştirebilir, & gereksiz.*/
         int hour = slot.startTime;
         
         while (hour < slot.endTime){
             int row = hour/60-TIMETABLE_FIRST_HOUR;
-            if (row >= 0 && row < TIMETABLE_FIRST_HOUR){
+            if (row >= 0 && row < TIMETABLE_HOURS){
                 codes[slot.day][row] = code;
                 count[slot.day][row]++;
+                owner[slot.day][row] = registrationIndex;
             }
             hour += 60;
         }
@@ -178,6 +189,7 @@ static void markGroup(const Group *group, const char *code, const char *codes[TI
 static void drawTimeTable(const AppState *appState) {
     const char *codes[TIMETABLE_DAYS][TIMETABLE_HOURS] = {0};
     int count[TIMETABLE_DAYS][TIMETABLE_HOURS] = {0};
+    int owner[TIMETABLE_DAYS][TIMETABLE_HOURS] = {0}; /* Her hücrede, o hücreyi kullanan kaydın index'i */
 
     for (int i = 0; i < appState->student.registrationCount; i++){
         const Registration *reg = &appState->student.registrations[i];
@@ -185,32 +197,53 @@ static void drawTimeTable(const AppState *appState) {
         if (course == NULL){
             continue; /* Katalogda yok, atla */
         }
-        markGroup(&course->groups[reg->lectureGroup], course->code, codes, count);
+        markGroup(&course->groups[reg->lectureGroup], course->code, codes, count, i, owner);
         if (reg->labGroup != -1){
-            markGroup(&course->groups[reg->labGroup], course->code, codes, count);
+            markGroup(&course->groups[reg->labGroup], course->code, codes, count, i, owner);
         }
     }
 
     /* Share the terminal width between the five days */
     int colWidth = (COLS-9) / TIMETABLE_DAYS; 
+
     /* Day names */
     for (int d = 0; d < TIMETABLE_DAYS; d++){
         mvprintw(2, 9+d*colWidth, "%s", dayToString(d));
     }
+
+    /* Colours are used only if the terminal supports them and the user wants them */
+    bool useColors = has_colors() && appState->settings.colorsEnabled;
+
     /* One row per hour: the time, then each day's cell */
     for (int h = 0; h < TIMETABLE_HOURS; h++){
         int y = 3+h;
         mvprintw(y, 2, "%02d:00", TIMETABLE_FIRST_HOUR+h);
         for (int d = 0; d < TIMETABLE_DAYS; d++){
             int x = 9+d*colWidth;
+            int pair;
+            const char *text;
             if (count[d][h] > 1){
-                mvprintw(y, x, "CONFLICT");
+                pair = CONFLICT_COLOR;
+                text = "CONFLICT";
             }
             else if (count[d][h] == 1){
-                mvprintw(y, x, "%s", codes[d][h]);
+                pair = owner[d][h]%COURSE_COLORS+1;
+                text = codes[d][h];
+            }
+            else{
+                continue;
+            }
+
+            if (useColors){
+                attron(COLOR_PAIR(pair));
+            }
+            mvprintw(y, x, "%-*s", colWidth-1, text);
+            if (useColors){
+                attroff(COLOR_PAIR(pair));
             }
         }
     }
+
     /* Summary and keys */
     mvprintw(LINES-2, 2, "Registered: %d / %d ECTS     [b] back", getRegisteredEcts(&appState->student, &appState->catalogue), getEctsLimit(&appState->student));
 }
