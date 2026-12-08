@@ -258,17 +258,57 @@ static void handleDetails(AppState *appState, Action action, const View *view) {
                 snprintf(appState->message, sizeof(appState->message), "ECTS limit: %d + %d would exceed your limit of %d.", getRegisteredEcts(&appState->student, &appState->catalogue), course->ects, getEctsLimit(&appState->student));
                 return;
             }
-            else if (!(report.quotaOk)){
-                snprintf(appState->message, sizeof(appState->message), "This group is full.");
-                return;
-            }
-            else if (!(report.noConflictOk)){
-                snprintf(appState->message, sizeof(appState->message), "Time conflict with %s.", report.conflictCourse->code);
-                return;
+            /* Full group or time conflict: suggest another group of the same type */
+            else if (!report.quotaOk || !report.noConflictOk){
+                const Group *problemGroup = &course->groups[appState->chosenLecture];
+                GroupType groupType = GROUP_LECTURE;
+                int current = appState->chosenLecture;
+                int other = appState->chosenLab;
+
+                if (isGroupFull(problemGroup) || findConflictingCourse(&appState->student, &appState->catalogue, problemGroup) != NULL){
+                    groupType = GROUP_LECTURE;
+                    current = appState->chosenLecture;
+                    other = appState->chosenLab;
+                }
+                else{
+                    problemGroup = &course->groups[appState->chosenLab];
+                    groupType = GROUP_LAB;
+                    current = appState->chosenLab;
+                    other = appState->chosenLecture;
+                }
+
+                char reason[80];
+                const Course *conflict = findConflictingCourse(&appState->student, &appState->catalogue, problemGroup);
+                if(conflict == NULL){ /* Çakışma yok, sorun kontenjan. */
+                    snprintf(reason, sizeof(reason), "%s is full", problemGroup->name);
+                }
+                else{
+                    snprintf(reason, sizeof(reason), "%s conflicts with %s", problemGroup->name, conflict->code);
+                }
+
+                int alt = findAlternativeGroup(&appState->student, &appState->catalogue, course, groupType, current, other);
+                if (alt == -1){
+                    snprintf(appState->message, sizeof(appState->message), "%s and no other group fits your timetable.", reason);
+                    return;
+                }
+
+                char question[120];
+                snprintf(question, sizeof(question), "%s. Register in %s instead?", reason, course->groups[alt].name);
+                if (view->confirm(question)){
+                    if (groupType == GROUP_LECTURE){
+                        appState->chosenLecture = alt;
+                    }
+                    else{
+                        appState->chosenLab = alt;
+                    }
+                    doRegister(appState, course, appState->chosenLecture, appState->chosenLab);
+                }
+                else{
+                    snprintf(appState->message, sizeof(appState->message), "Registration cancelled.");
+                }
             }
         }
     }
-    (void)view;
 }
 
 /* Changes the state according to one user action on the current screen.
