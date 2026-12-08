@@ -241,3 +241,47 @@ bool loadStudent(Student *student, const char *path) {
     fclose(file);
     return true;
 }
+
+/* Writes one line for a group of a course: code, name, group name and
+   every time slot of the group. */
+static void writeGroupLine(FILE *file, const Course *course, const Group *group) {
+    fprintf(file, "%-8s %-30s %-12s", course->code, course->name, group->name);
+    for (int i = 0; i < group->timeSlotCount; i++){
+        char start[TIME_TEXT_LENGTH];
+        char end[TIME_TEXT_LENGTH];
+        formatTime(group->timeSlots[i].startTime, start);
+        formatTime(group->timeSlots[i].endTime, end);
+        fprintf(file, " %s %s-%s", dayToString(group->timeSlots[i].day), start, end);
+    }
+    fprintf(file, "\n");
+}
+
+/* Writes the student's weekly timetable as a readable text file:
+   a header, then one line per registered group.
+   Returns false if the file cannot be opened. */
+bool exportTimetable(const Student *s, const Catalogue *catalogue, const char *path) {
+    FILE *file = fopen(path, "w");
+
+    if (file == NULL){
+        return false;
+    }
+
+    fprintf(file, "Weekly timetable - %s (%s)\n", s->name, s->semester);
+    fprintf(file, "Registered ECTS: %d / %d\n\n", getRegisteredEcts(s, catalogue), getEctsLimit(s));
+
+    for (int i = 0; i < s->registrationCount; i++){
+        const Registration *reg = &s->registrations[i];
+        const Course *course = findCourseByCode(catalogue, reg->courseCode);
+        if (course == NULL){
+            continue;
+        }
+
+        writeGroupLine(file, course, &course->groups[reg->lectureGroup]);
+        if (reg->labGroup != -1){
+            writeGroupLine(file, course, &course->groups[reg->labGroup]);
+        }
+    }
+
+    fclose(file);
+    return true;
+}

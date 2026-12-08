@@ -340,11 +340,18 @@ static void handleDetails(AppState *appState, Action action, const View *view) {
     }
 }
 
-/* Handles an action on the weekly timetable: go back to the dashboard.
-   (Export is added later.) */
+/* Handles an action on the weekly timetable: go back to the dashboard. */
 static void handleTimetable(AppState *appState, Action action) {
     if (action == ACTION_BACK){
         appState->currentScreen = SCREEN_DASHBOARD;
+    }
+    else if (action == ACTION_EXPORT){
+        if (exportTimetable(&appState->student, &appState->catalogue, EXPORT_FILE)){
+            snprintf(appState->message, sizeof(appState->message), "Timetable exported to %s.", EXPORT_FILE);
+        }
+        else{
+            snprintf(appState->message, sizeof(appState->message), "Could not write %s.", EXPORT_FILE);
+        }
     }
 }
 

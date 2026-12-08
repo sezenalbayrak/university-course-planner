@@ -16,6 +16,8 @@
 
 #define MENU_ITEM_COUNT 7
 
+#define EXPORT_FILE "timetable.txt"
+
 typedef enum { SCREEN_DASHBOARD, SCREEN_CATALOGUE, SCREEN_COURSE_DETAILS, SCREEN_TIMETABLES, SCREEN_GENERATOR, SCREEN_HISTORY, SCREEN_ADMIN, SCREEN_SETTINGS} Screens;
 
 /* Whole application state. Kept outside the view so that switching

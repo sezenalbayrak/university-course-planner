@@ -71,3 +71,5 @@ tests/out_*
 *.dSYM/
 
 data/settings.txt
+
+timetable.txt

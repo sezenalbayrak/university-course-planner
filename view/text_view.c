@@ -245,7 +245,7 @@ static void drawTimeTable(const AppState *appState) {
     }
 
     /* Summary and keys */
-    mvprintw(LINES-2, 2, "Registered: %d / %d ECTS     [b] back", getRegisteredEcts(&appState->student, &appState->catalogue), getEctsLimit(&appState->student));
+    mvprintw(LINES-2, 2, "Registered: %d / %d ECTS     [p] export  [b] back", getRegisteredEcts(&appState->student, &appState->catalogue), getEctsLimit(&appState->student));
 }
 
 /* Draws the whole screen from the state: title, the current screen's
