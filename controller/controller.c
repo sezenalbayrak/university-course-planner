@@ -355,6 +355,102 @@ static void handleTimetable(AppState *appState, Action action) {
     }
 }
 
+/* Handles an action on the schedule generator: move through the course
+   and preference list, toggle a course or a preference, generate and
+   rank timetables, and browse the results. */
+static void handleGenerator(AppState *appState, Action action) {
+    if (action == ACTION_SELECT){
+        int row = appState->generatorRow;
+        int courseCount = appState->catalogue.courseCount;
+
+        if (row < courseCount){
+            appState->planned[row] = !appState->planned[row];
+        }
+        else{
+            int which = row-courseCount;
+
+            switch(which) {
+                case 0:
+                    appState->preferences.avoidMorning = !appState->preferences.avoidMorning;
+                    break;
+                case 1:
+                    appState->preferences.minimizeGaps = !appState->preferences.minimizeGaps;
+                    break;
+                case 2:
+                    appState->preferences.maximizeFreeDays = !appState->preferences.maximizeFreeDays;
+                    break;
+                case 3:
+                    appState->preferences.keepFridayFree = !appState->preferences.keepFridayFree;
+                    break;
+            }
+        }
+    }
+    
+    if (action == ACTION_GENERATE){
+        appState->planCount = 0;
+
+        for (int i = 0; i < appState->catalogue.courseCount; i++){
+            if (appState->planned[i]){
+                if (appState->planCount == MAX_PLAN_COURSES){
+                    snprintf(appState->message, sizeof(appState->message), "At most %d courses can be planned.", MAX_PLAN_COURSES);
+                    return;
+                }
+                appState->planCourses[appState->planCount] = i;
+                appState->planCount++;
+            }
+        }
+
+        if (appState->planCount == 0){
+            snprintf(appState->message, sizeof(appState->message), "Choose at least one course with Enter.");
+            return;
+        }
+
+        const Course *courses[MAX_PLAN_COURSES];
+        for (int j = 0; j < appState->planCount; j++){
+            courses[j] = &appState->catalogue.courses[appState->planCourses[j]];
+        }
+
+        generateSchedules(courses, appState->planCount, &appState->schedules);
+        rankSchedules(courses, appState->planCount, &appState->schedules, &appState->preferences);
+        appState->shownSchedule =  0;
+        
+        if (appState->schedules.scheduleCount == 0){
+            snprintf(appState->message, sizeof(appState->message), "No conflict-free timetable for these courses.");
+        }
+        else{
+            snprintf(appState->message, sizeof(appState->message), "Found %d timetables. Best score: %d.", appState->schedules.scheduleCount, appState->schedules.schedules[0].score);
+        }
+    }
+
+    if (action == ACTION_UP){
+        if (appState->generatorRow > 0){
+            appState->generatorRow--;
+        }
+    }
+
+    if (action == ACTION_DOWN){
+        if (appState->generatorRow < appState->catalogue.courseCount+4-1){
+            appState->generatorRow++;
+        }
+    }
+
+    if (action == ACTION_LEFT){
+        if (appState->shownSchedule > 0){
+            appState->shownSchedule--;
+        }
+    }
+
+    if (action == ACTION_RIGHT){
+        if (appState->shownSchedule < appState->schedules.scheduleCount-1){
+            appState->shownSchedule++;
+        }
+    }
+
+    if (action == ACTION_BACK){
+        appState->currentScreen = SCREEN_DASHBOARD;
+    }
+}
+
 /* Changes the state according to one user action on the current screen.
    May ask the view for text or a yes/no answer (search, confirm drop). */
 void handleAction(AppState *appState, const Action action, const View *view) {
@@ -378,6 +474,9 @@ void handleAction(AppState *appState, const Action action, const View *view) {
     }
     else if (appState->currentScreen == SCREEN_TIMETABLES){
         handleTimetable(appState, action);
+    }
+    else if (appState->currentScreen == SCREEN_GENERATOR){
+        handleGenerator(appState, action);
     }
     else{
         if (action == ACTION_BACK){

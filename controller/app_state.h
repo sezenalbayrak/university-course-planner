@@ -46,6 +46,10 @@ typedef struct {
     Preferences preferences;
     ScheduleList schedules;
     int shownSchedule;
+    bool planned[MAX_COURSES_IN_CATALOGUE]; /* Enter ile sürekli değişiyor. */
+    int generatorRow;
+    int planCourses[MAX_PLAN_COURSES]; /* Plana dahil olan derslerin (son ekran kaydı) katalog index'i */
+    int planCount;
     /* --- Feedback --- */
     char message[100];
 } AppState;
