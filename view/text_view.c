@@ -13,6 +13,8 @@ static const char *SORT_NAMES[3] = { "Code", "Name", "ECTS" };
 
 static const char *COURSE_TYPE_NAMES[2] = { "Mandatory", "Elective" };
 
+static const char *PREFERENCE_LABELS[4] = { "Avoid morning classes", "Minimize gaps", "Maximize free days", "Keep Friday free" };
+
 #define TIMETABLE_FIRST_HOUR 8 /* İlk satırın sabiti */
 #define TIMETABLE_HOURS 11 /* Satır sayısı */
 #define TIMETABLE_DAYS 5 /* Sütun sayısı */
@@ -248,6 +250,97 @@ static void drawTimeTable(const AppState *appState) {
     mvprintw(LINES-2, 2, "Registered: %d / %d ECTS     [p] export  [b] back", getRegisteredEcts(&appState->student, &appState->catalogue), getEctsLimit(&appState->student));
 }
 
+/* Draws one line per time slot of a group, starting at row y: the course
+   code and group name on the first line, only the time on the others.
+   Returns the next free row. */
+static int drawGroupLines(int y, int x, const char *code, const Group *group) {
+    for (int i = 0; i < group->timeSlotCount; i++){
+        char start[TIME_TEXT_LENGTH];
+        char end[TIME_TEXT_LENGTH];
+        formatTime(group->timeSlots[i].startTime, start);
+        formatTime(group->timeSlots[i].endTime, end);
+
+        if (i == 0){
+            mvprintw(y, x, "%-8s %-10.10s %s %s-%s", code, group->name, dayToString(group->timeSlots[i].day), start, end);
+        }
+        else{
+            mvprintw(y, x, "%-8s %-10.10s %s %s-%s", "", "", dayToString(group->timeSlots[i].day), start, end);
+        }
+        y++;
+    }
+    return y;
+}
+
+/* Draws the schedule generator: the list of courses and preferences on
+   the left, and the selected generated timetable on the right. */
+static void drawGenerator(const AppState *appState) {
+    mvprintw(1, 2, "Choose courses and preferences, then press g.");
+
+    attron(A_BOLD);
+    mvprintw(3, 2, "COURSES");
+    attroff(A_BOLD);
+
+    for (int i = 0; i < appState->catalogue.courseCount; i++){
+        int y = 4+i;
+        if (i == appState->generatorRow){
+            attron(A_REVERSE);
+        }
+        mvprintw(y, 2, "%s %-8s %-24.24s", appState->planned[i] ? "[x]" : "[ ]", appState->catalogue.courses[i].code, appState->catalogue.courses[i].name);
+        attroff(A_REVERSE);
+    }
+
+    attron(A_BOLD);
+    mvprintw(4+appState->catalogue.courseCount+1, 2, "PREFERENCES");
+    attroff(A_BOLD);
+
+    bool values[4] = { appState->preferences.avoidMorning, appState->preferences.minimizeGaps, appState->preferences.maximizeFreeDays, appState->preferences.keepFridayFree};
+
+    for (int j = 0; j < 4; j++){
+        int y = 4+appState->catalogue.courseCount+2+j;
+        int row = appState->catalogue.courseCount+j;
+
+        if (row == appState->generatorRow){
+            attron(A_REVERSE);
+        }
+        mvprintw(y, 2, "%s %s", values[j] ? "[x]" : "[ ]", PREFERENCE_LABELS[j]);
+        attroff(A_REVERSE);
+    }
+
+    mvprintw(LINES-2, 2, "[Up/Down] move  [Enter] toggle  [g] generate  [Left/Right] browse  [b] back");
+
+    if (appState->schedules.scheduleCount == 0){
+        return;
+    }
+
+    int x = 42;
+    const Schedule *schedule = &appState->schedules.schedules[appState->shownSchedule];
+    const Course *courses[MAX_PLAN_COURSES];
+
+    for (int k = 0; k < appState->planCount; k++){
+        courses[k] = &appState->catalogue.courses[appState->planCourses[k]];
+    }
+
+    ScheduleStats stats = computeStats(schedule, courses, appState->planCount, &appState->preferences);
+
+    attron(A_BOLD);
+    mvprintw(3, x, "RESULT: timetable %d of %d   score %d", appState->shownSchedule+1, appState->schedules.scheduleCount, schedule->score);
+    attroff(A_BOLD);
+
+    mvprintw(4, x, "Free days: %d   Gaps: %d min   Friday: %s", stats.freeDays, stats.gapMinutes, stats.hasFridayClass ? "yes" : "no");
+
+    mvprintw(5, x, "Morning: %d   Late: %d", stats.morningClasses, stats.lateClasses);
+
+    int y=7;
+    for (int i = 0; i < appState->planCount; i++){
+        int lecture = schedule->lectureGroups[i];
+        y = drawGroupLines(y, x, courses[i]->code, &courses[i]->groups[lecture]);
+
+        if (schedule->labGroups[i] != -1){
+            y = drawGroupLines(y, x, courses[i]->code, &courses[i]->groups[schedule->labGroups[i]]);
+        }
+    }
+}
+
 /* Draws the whole screen from the state: title, the current screen's
    content, and the message line at the bottom. */
 static void textDraw(const AppState *appState) {
@@ -268,6 +361,9 @@ static void textDraw(const AppState *appState) {
     }
     else if (appState->currentScreen == SCREEN_TIMETABLES){
         drawTimeTable(appState);
+    }
+    else if (appState->currentScreen == SCREEN_GENERATOR){
+        drawGenerator(appState);
     }
     else{
         mvprintw(2, 4, "This screen is not ready yet. Press b to go back.");

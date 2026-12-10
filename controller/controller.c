@@ -418,7 +418,7 @@ static void handleGenerator(AppState *appState, Action action) {
             snprintf(appState->message, sizeof(appState->message), "No conflict-free timetable for these courses.");
         }
         else{
-            snprintf(appState->message, sizeof(appState->message), "Found %d timetables. Best score: %d.", appState->schedules.scheduleCount, appState->schedules.schedules[0].score);
+            snprintf(appState->message, sizeof(appState->message), "Found %d timetables. Best score: %d", appState->schedules.scheduleCount, appState->schedules.schedules[0].score);
         }
     }
 
