@@ -773,5 +773,7 @@ int main(void){
 
     check(149, true, isDemoStudentLoaded && demoStudent.previousCoursesCount == 13 && demoStudent.registrationCount == 2 && almostEqual(calculateGpa(&demoStudent), 182.0 / 80.0));
 
+    check(150, true, strcmp(gradeToLetter(4.0), "AA") == 0 && strcmp(gradeToLetter(3.5), "BA") == 0 && strcmp(gradeToLetter(2.75), "CB") == 0 && strcmp(gradeToLetter(0.0), "FF") == 0);
+
     return 0;
 }

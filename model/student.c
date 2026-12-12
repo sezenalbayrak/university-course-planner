@@ -247,3 +247,35 @@ int findAlternativeGroup(const Student *s, const Catalogue *catalogue, const Cou
     }
     return -1;
 }
+
+/* Returns the letter grade for a numeric grade on the 4.00 scale
+   (4.00 = AA, 3.50 = BA, ... 0.00 = FF). */
+const char *gradeToLetter(double grade) {
+    if (grade == 4.00){
+        return "AA";
+    }
+    else if (grade >= 3.50){
+        return "BA";
+    }
+    else if (grade >= 3.00){
+        return "BB";
+    }
+    else if (grade >= 2.50){
+        return "CB";
+    }
+    else if (grade >= 2.00){
+        return "CC";
+    }
+    else if (grade >= 1.50){
+        return "DC";
+    }
+    else if (grade >= 1.00){
+        return "DD";
+    }
+    else if (grade >= 0.50){
+        return "FD";
+    }
+    else{
+        return "FF";
+    }
+}

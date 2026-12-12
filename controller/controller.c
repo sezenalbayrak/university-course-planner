@@ -451,6 +451,13 @@ static void handleGenerator(AppState *appState, Action action) {
     }
 }
 
+/* Handles an action on the academic history screen: go back. */
+static void handleHistory(AppState *appState, Action action) {
+    if (action == ACTION_BACK){
+        appState->currentScreen = SCREEN_DASHBOARD;
+    }
+}
+
 /* Changes the state according to one user action on the current screen.
    May ask the view for text or a yes/no answer (search, confirm drop). */
 void handleAction(AppState *appState, const Action action, const View *view) {
@@ -477,6 +484,9 @@ void handleAction(AppState *appState, const Action action, const View *view) {
     }
     else if (appState->currentScreen == SCREEN_GENERATOR){
         handleGenerator(appState, action);
+    }
+    else if (appState->currentScreen == SCREEN_HISTORY){
+        handleHistory(appState, action);
     }
     else{
         if (action == ACTION_BACK){

@@ -341,6 +341,43 @@ static void drawGenerator(const AppState *appState) {
     }
 }
 
+/* Draws the academic history: student information, GPA, earned ECTS,
+   and one row per past course with its grade; failed courses stand out. */
+static void drawHistory(const AppState *appState) {
+    mvprintw(1, 2, "%s - %s - %s", appState->student.name, appState->student.department, appState->student.semester);
+
+    int earned = 0;
+    for (int i = 0; i < appState->student.previousCoursesCount; i++){
+        if (appState->student.previousCourses[i].grade >= PASSING_GRADE){
+            earned += appState->student.previousCourses[i].ects;
+        }
+    }
+
+    mvprintw(2, 2, "GPA: %.2f     Earned ECTS: %d     ECTS limit this semester: %d", calculateGpa(&appState->student), earned, getEctsLimit(&appState->student));
+
+    attron(A_BOLD);
+    mvprintw(4, 2, "%-8s %-32.32s %4s  %5s  %-6s  %s", "CODE", "NAME", "ECTS", "GRADE", "LETTER", "RESULT");
+    attroff(A_BOLD);
+
+    bool useColors = has_colors() && appState->settings.colorsEnabled;
+    for (int j = 0; j < appState->student.previousCoursesCount; j++){
+        const AcademicRecord *record = &appState->student.previousCourses[j];
+        bool failed = record->grade < PASSING_GRADE;
+
+        if (failed && useColors){
+            attron(COLOR_PAIR(CONFLICT_COLOR));
+        }
+
+        mvprintw(5+j, 2, "%-8s %-32.32s %4d  %5.2f  %-6s  %s", record->courseCode, record->courseName, record->ects, record->grade, gradeToLetter(record->grade), failed ? "FAILED" : "passed");
+
+        if (failed && useColors){
+            attroff(COLOR_PAIR(CONFLICT_COLOR));
+        }
+    }
+
+    mvprintw(LINES-2, 2, "[b] back");
+}
+
 /* Draws the whole screen from the state: title, the current screen's
    content, and the message line at the bottom. */
 static void textDraw(const AppState *appState) {
@@ -364,6 +401,9 @@ static void textDraw(const AppState *appState) {
     }
     else if (appState->currentScreen == SCREEN_GENERATOR){
         drawGenerator(appState);
+    }
+    else if (appState->currentScreen == SCREEN_HISTORY){
+        drawHistory(appState);
     }
     else{
         mvprintw(2, 4, "This screen is not ready yet. Press b to go back.");

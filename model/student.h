@@ -89,4 +89,8 @@ bool dropCourse(Student *s, Catalogue *catalogue, const char *code);
 /* If the current group selection is not suitable, suggests a different group with the same group type. */
 int findAlternativeGroup(const Student *s, const Catalogue *catalogue, const Course *course, GroupType groupType, int currentGroupNumber, int suggestedGroupNumber);
 
+/* Returns the letter grade for a numeric grade on the 4.00 scale
+   (4.00 = AA, 3.50 = BA, ... 0.00 = FF). */
+const char *gradeToLetter(double grade);
+
 #endif
