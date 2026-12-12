@@ -15,6 +15,7 @@
 #define SETTINGS_FILE "data/settings.txt"
 
 #define MENU_ITEM_COUNT 7
+#define SETTINGS_COUNT 5
 
 #define EXPORT_FILE "timetable.txt"
 
@@ -32,6 +33,7 @@ typedef struct {
     bool running;
     bool adminMode;
     int menuRow; /* highlighted item on the dashboard menu */
+    int settingsRow;
     /* --- Catalogue screen --- */
     CourseFilter filter;
     SortField sortField;

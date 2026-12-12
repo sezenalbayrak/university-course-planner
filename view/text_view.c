@@ -15,6 +15,8 @@ static const char *COURSE_TYPE_NAMES[2] = { "Mandatory", "Elective" };
 
 static const char *PREFERENCE_LABELS[4] = { "Avoid morning classes", "Minimize gaps", "Maximize free days", "Keep Friday free" };
 
+static const char *SETTING_LABELS[5] = { "Colors in timetable and history", "ASCII art on the start screen", "Default catalogue sort order", "Ask before dropping a course", "Save automatically after each change" };
+
 #define TIMETABLE_FIRST_HOUR 8 /* İlk satırın sabiti */
 #define TIMETABLE_HOURS 11 /* Satır sayısı */
 #define TIMETABLE_DAYS 5 /* Sütun sayısı */
@@ -378,6 +380,27 @@ static void drawHistory(const AppState *appState) {
     mvprintw(LINES-2, 2, "[b] back");
 }
 
+/* Draws the settings screen: one row per setting with its current value. */
+static void drawSettings(const AppState *appState) {
+    const char *values[SETTINGS_COUNT] = {
+        appState->settings.colorsEnabled ? "on" : "off",
+        appState->settings.showAsciiArt ? "on" : "off",
+        SORT_NAMES[appState->settings.defaultSort],
+        appState->settings.confirmDrop ? "on" : "off",
+        appState->settings.autoSave ? "on" : "off"
+    };
+
+    for (int i = 0; i < SETTINGS_COUNT; i++){
+        if (i == appState->settingsRow){
+            attron(A_REVERSE);
+        }
+        mvprintw(2+i, 2, "%-40s %s", SETTING_LABELS[i], values[i]);
+        attroff(A_REVERSE);
+    }
+
+    mvprintw(LINES-2, 2, "[Up/Down] move  [Enter] change  [b] back");
+}
+
 /* Draws the whole screen from the state: title, the current screen's
    content, and the message line at the bottom. */
 static void textDraw(const AppState *appState) {
@@ -404,6 +427,9 @@ static void textDraw(const AppState *appState) {
     }
     else if (appState->currentScreen == SCREEN_HISTORY){
         drawHistory(appState);
+    }
+    else if (appState->currentScreen == SCREEN_SETTINGS){
+        drawSettings(appState);
     }
     else{
         mvprintw(2, 4, "This screen is not ready yet. Press b to go back.");

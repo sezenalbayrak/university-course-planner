@@ -458,6 +458,63 @@ static void handleHistory(AppState *appState, Action action) {
     }
 }
 
+/* Handles an action on the settings screen: move between settings,
+   change the highlighted one and save the settings file at once. */
+static void handleSettings(AppState *appState, Action action) {
+    if (action == ACTION_SELECT){
+        switch(appState->settingsRow){
+            case 0:
+                appState->settings.colorsEnabled = !appState->settings.colorsEnabled;
+                break;
+            case 1:
+                appState->settings.showAsciiArt = !appState->settings.showAsciiArt;
+                break;
+            case 2:
+                if (appState->settings.defaultSort == SORT_BY_CODE){
+                    appState->settings.defaultSort = SORT_BY_NAME;
+                }
+                else if (appState->settings.defaultSort == SORT_BY_NAME){
+                    appState->settings.defaultSort = SORT_BY_ECTS;
+                }
+                else{
+                    appState->settings.defaultSort = SORT_BY_CODE;
+                }
+                appState->sortField = appState->settings.defaultSort;
+                renewCatalogueList(appState);
+                break;
+            case 3:
+                appState->settings.confirmDrop = !appState->settings.confirmDrop;
+                break;
+            case 4:
+                appState->settings.autoSave = !appState->settings.autoSave;
+                break;
+        }
+
+        if (saveSettings(&appState->settings, SETTINGS_FILE)){
+            snprintf(appState->message, sizeof(appState->message), "Settings saved.");
+        }
+        else{
+            snprintf(appState->message, sizeof(appState->message), "Could not write %s.", SETTINGS_FILE);
+        }
+    }
+
+    if (action == ACTION_UP){
+        if (appState->settingsRow > 0){
+            appState->settingsRow--;
+        }
+    }
+
+    if (action == ACTION_DOWN){
+        if (appState->settingsRow < SETTINGS_COUNT-1){
+            appState->settingsRow++;
+        }
+    }
+
+    if (action == ACTION_BACK){
+        appState->currentScreen = SCREEN_DASHBOARD;
+    }
+}
+
 /* Changes the state according to one user action on the current screen.
    May ask the view for text or a yes/no answer (search, confirm drop). */
 void handleAction(AppState *appState, const Action action, const View *view) {
@@ -487,6 +544,9 @@ void handleAction(AppState *appState, const Action action, const View *view) {
     }
     else if (appState->currentScreen == SCREEN_HISTORY){
         handleHistory(appState, action);
+    }
+    else if (appState->currentScreen == SCREEN_SETTINGS){
+        handleSettings(appState, action);
     }
     else{
         if (action == ACTION_BACK){
