@@ -416,7 +416,7 @@ int main(void){
     check(78, true, removeGroup(&adminCourse, 1));
     check(79, true, adminCourse.groupCount == 3);
     check(80, true, strcmp(adminCourse.groups[1].name, "Lab B") == 0);
-    check(81, false, removeGroup(&busyCourse, 3));
+    check(81, true, removeGroup(&busyCourse, 3)); /* Groups with students can be removed (single-student model) */
     check(82, false, removeGroup(&adminCourse, 7));
 
     Course prereqCourse = twoPrereqCourse;

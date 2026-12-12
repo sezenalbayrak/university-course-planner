@@ -700,6 +700,130 @@ static void handleAdmin(AppState *appState, Action action, const View *view) {
         if (action == ACTION_BACK){
             appState->adminInGroups = false;
         }
+
+        if (action == ACTION_ADD){
+            Group newGroup = {0};
+
+            /* Name: */
+            if (!view->askText("Group name: (e.g. L3): ", newGroup.name, sizeof(newGroup.name))){
+                snprintf(appState->message, sizeof(appState->message), "Cancelled.");
+                return;
+            }
+
+            /* Type: l or b */
+            char type[4];
+            view->askText("Type (l = lecture, b = lab): ", type, sizeof(type));
+            if (type[0] == 'l'){
+                newGroup.type = GROUP_LECTURE;
+            }
+            else if (type[0] == 'b'){
+                newGroup.type = GROUP_LAB;
+            }
+            else{
+                snprintf(appState->message, sizeof(appState->message), "Type must be l or b.");
+                return;
+            }
+
+            /* Quota: */
+            int quota;
+            if (!askNumber(view, "Quota: ", &quota) || quota < 1){
+                snprintf(appState->message, sizeof(appState->message), "Quota must be a positive number.");
+                return;
+            }
+            newGroup.quota = quota;
+
+            /* Day: */
+            char dayText[8];
+            view->askText("Day (MON-FRI): ", dayText, sizeof(dayText));
+            int day = dayFromString(dayText);
+            if (day == -1){
+                snprintf(appState->message, sizeof(appState->message), "Day must be MON, TUE, WED, THU or FRI.");
+                return;
+            }
+
+            /* Start and end time */
+            char timeText[8];
+            view->askText("Start time (HH:MM): ", timeText, sizeof(timeText));
+            int start = parseTime(timeText);
+            view->askText("End time (HH:MM): ", timeText, sizeof(timeText));
+            int end = parseTime(timeText);
+            if (start == -1 || end == -1 || end <= start){
+                snprintf(appState->message, sizeof(appState->message), "Times must be HH:MM and end after start.");
+                return;
+            }
+
+            /* Put the one time slot into the group */
+            newGroup.timeSlots[0].day = day;
+            newGroup.timeSlots[0].startTime = start;
+            newGroup.timeSlots[0].endTime = end;
+            newGroup.timeSlotCount = 1;
+
+            /* Add it */
+            if (addGroup(course, &newGroup)){
+                appState->adminGroupRow = course->groupCount-1;
+                catalogueChanged(appState);
+                snprintf(appState->message, sizeof(appState->message), "Added group %s to %s.", newGroup.name, course->code);
+            }
+            else{
+                snprintf(appState->message, sizeof(appState->message), "Could not add the group (at most %d grups).", MAX_GROUPS);
+            }
+        }
+
+        if (action == ACTION_EDIT){
+            if (course->groupCount == 0){
+                return;
+            }
+
+            Group *group = &course->groups[appState->adminGroupRow];
+
+            char question[60];
+            snprintf(question, sizeof(question), "New quota for %s (now %d, %d registered): ", group->name, group->quota, group->stuCount);
+            int quota;
+            if (!askNumber(view, question, &quota) || quota < 1){
+                snprintf(appState->message, sizeof(appState->message), "Quota must be a positive number.");
+                return;
+            }
+
+            setGroupQuota(course, appState->adminGroupRow, quota);
+            catalogueChanged(appState);
+            snprintf(appState->message, sizeof(appState->message), "Quota of %s is now %d.", group->name, quota);
+        }
+
+        if (action == ACTION_DELETE){
+            if (course->groupCount == 0){
+                return;
+            }
+
+            char groupName[40];
+            strcpy(groupName, course->groups[appState->adminGroupRow].name);
+
+            bool registered = isRegistered(&appState->student, course->code);
+
+            char question[100];
+            if (registered){
+                snprintf(question, sizeof(question), "Delete %s of %s? The student is registered for %s and will be dropped.", groupName, course->code, course->code);
+            }
+            else{
+                snprintf(question, sizeof(question), "Delete %s of %s?", groupName, course->code);
+            }
+
+            if (!view->confirm(question)){
+                snprintf(appState->message, sizeof(appState->message), "Cancelled.");
+                return;
+            }
+
+            if (registered){
+                dropCourse(&appState->student, &appState->catalogue, course->code);
+            }
+            removeGroup(course, appState->adminGroupRow);
+
+            if (appState->adminGroupRow >= course->groupCount && appState->adminGroupRow > 0){
+                appState->adminGroupRow--;
+            }
+
+            catalogueChanged(appState);
+            snprintf(appState->message, sizeof(appState->message), "Deleted %s.", groupName);
+        }
     }
 }
 

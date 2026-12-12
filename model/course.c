@@ -122,12 +122,6 @@ bool removeGroup(Course *course, int groupNumber) {
         return false;
     }
 
-    for (int i = 0; i < course->groupCount; i++){
-        if (course->groups[i].stuCount > 0){
-            return false;
-        }
-    }
-
     for (int i = groupNumber; i < course->groupCount - 1; i++){
         course->groups[i] = course->groups[i+1];
     }
