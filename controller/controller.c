@@ -64,7 +64,7 @@ bool initApp(AppState *appState) {
 
 /* Handles an action on the dashboard: move through the menu,
    open the selected screen, or quit on the last row. */
-static void handleDashboard(AppState *appState, Action action) {
+static void handleDashboard(AppState *appState, Action action, const View *view) {
     if (action == ACTION_UP){
         if (appState->menuRow > 0){
             appState->menuRow--;
@@ -82,7 +82,18 @@ static void handleDashboard(AppState *appState, Action action) {
             appState->running = false;
         }
         else{
-            appState->currentScreen = MENU_SCREENS[appState->menuRow];
+            Screens target  = MENU_SCREENS[appState->menuRow];
+            if (target == SCREEN_ADMIN && !appState->adminMode){
+                char password[20];
+                view->askText("Admin password: ", password, sizeof(password));
+                if (strcmp(password, ADMIN_PASSWORD) != 0){
+                    snprintf(appState->message, sizeof(appState->message), "Wrong password.");
+                    return;
+                }
+                appState->adminMode = true;
+                appState->adminInGroups = false;
+            }
+            appState->currentScreen = target;
         }
     }
 }
@@ -515,6 +526,57 @@ static void handleSettings(AppState *appState, Action action) {
     }
 }
 
+/* Handles an action in admin mode. On the course level: move, open a
+   course's groups, add or delete a course. On the group level: move, add a
+   group, change a quota, delete a group. */
+static void handleAdmin(AppState *appState, Action action, const View *view) {
+    if (appState->adminInGroups == false){ /* Dersler seviyesi */
+        if (action == ACTION_UP){
+            if (appState->adminRow > 0){
+                appState->adminRow--;
+            }
+        }
+
+        if (action == ACTION_DOWN){
+            if (appState->adminRow < appState->catalogue.courseCount-1){
+                appState->adminRow++;
+            }
+        }
+
+        if (action == ACTION_SELECT){
+            if (appState->catalogue.courseCount > 0){
+                appState->adminInGroups = true;
+                appState->adminGroupRow = 0;
+            }
+        }
+
+        if (action == ACTION_BACK){
+            appState->adminMode = false;
+            appState->currentScreen = SCREEN_DASHBOARD;
+        }
+    }
+    else{
+        Course *course = &appState->catalogue.courses[appState->adminRow];
+
+        if (action == ACTION_UP){
+            if (appState->adminGroupRow > 0){
+                appState->adminGroupRow--;
+            }
+        }
+
+        if (action == ACTION_DOWN){
+            if (appState->adminGroupRow < course->groupCount-1){
+                appState->adminGroupRow++;
+            }
+        }
+
+        if (action == ACTION_BACK){
+            appState->adminInGroups = false;
+        }
+    }
+    (void)view; /* şimdilik */
+}
+
 /* Changes the state according to one user action on the current screen.
    May ask the view for text or a yes/no answer (search, confirm drop). */
 void handleAction(AppState *appState, const Action action, const View *view) {
@@ -528,7 +590,7 @@ void handleAction(AppState *appState, const Action action, const View *view) {
     }
 
     if (appState->currentScreen == SCREEN_DASHBOARD){
-        handleDashboard(appState, action);
+        handleDashboard(appState, action, view);
     }
     else if (appState->currentScreen == SCREEN_CATALOGUE){
         handleCatalogue(appState, action, view);
@@ -548,9 +610,7 @@ void handleAction(AppState *appState, const Action action, const View *view) {
     else if (appState->currentScreen == SCREEN_SETTINGS){
         handleSettings(appState, action);
     }
-    else{
-        if (action == ACTION_BACK){
-            appState->currentScreen = SCREEN_DASHBOARD;
-        }
+    else if (appState->currentScreen == SCREEN_ADMIN){
+        handleAdmin(appState, action, view);
     }
 }

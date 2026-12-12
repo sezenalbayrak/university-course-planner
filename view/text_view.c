@@ -426,6 +426,67 @@ static void drawSettings(const AppState *appState) {
     mvprintw(LINES-2, 2, "[Up/Down] move  [Enter] change  [b] back");
 }
 
+/* Draws admin mode: either the list of courses or the groups of the
+   chosen course, with the keys for changing them. */
+static void drawAdmin(const AppState *appState) {
+    mvprintw(1, 2, "ADMIN MODE: changes affect the catalogue for every student.");
+
+    if (!appState->adminInGroups){
+        attron(A_BOLD);
+        mvprintw(3, 2, "%-8s %-34s %4s  %-10s %s", "CODE", "NAME", "ECTS", "TYPE", "GROUPS");
+        attroff(A_BOLD);
+
+        for (int i = 0; i < appState->catalogue.courseCount; i++){
+            if (i == appState->adminRow){
+                attron(A_REVERSE);
+            }
+            mvprintw(4+i, 2, "%-8s %-34s %4d  %-10s %d", appState->catalogue.courses[i].code, appState->catalogue.courses[i].name, appState->catalogue.courses[i].ects, COURSE_TYPE_NAMES[appState->catalogue.courses[i].type], appState->catalogue.courses[i].groupCount);
+            attroff(A_REVERSE);
+        }
+        mvprintw(LINES-2, 2, "[Enter] groups  [n] new course  [x] delete course  [b] leave admin");
+    }
+
+    if (appState->adminInGroups){
+        const Course *course = &appState->catalogue.courses[appState->adminRow];
+
+        attron(A_BOLD);
+        mvprintw(3, 2, "%s  %s", course->code, course->name);
+        attroff(A_BOLD);
+
+        attron(A_BOLD);
+        mvprintw(5, 2, "%-12s  %-8s  %-8s  %s", "GROUP", "TYPE", "PLACES", "TIMES");
+        attroff(A_BOLD);
+        for (int i = 0; i < course->groupCount; i++){
+            const Group *group = &course->groups[i];
+
+            char places[12];
+            if (isGroupFull(group)){
+                snprintf(places, sizeof(places), "FULL");
+            }
+            else{
+                snprintf(places, sizeof(places), "%d/%d", group->stuCount, group->quota);
+            }
+
+            if (i == appState->adminGroupRow){
+                attron(A_REVERSE);
+            }
+
+            mvprintw(5+i, 2, "%-12s  %-8s  %-8s  ", group->name, group->type == GROUP_LECTURE ? "Lecture" : "Lab", places);
+
+            for (int j = 0; j < group->timeSlotCount; j++){
+                char start[TIME_TEXT_LENGTH];
+                char end[TIME_TEXT_LENGTH];
+                formatTime(group->timeSlots[j].startTime, start);
+                formatTime(group->timeSlots[j].endTime, end);
+                printw("%s %s-%s  ", dayToString(group->timeSlots[j].day), start, end);
+            }
+
+            attroff(A_REVERSE);
+        }
+        mvprintw(LINES-2, 2, "[n] new group  [e] change quota  [x] delete group  [b] back to courses");
+    }
+}
+
 /* Draws the whole screen from the state: title, the current screen's
    content, and the message line at the bottom. */
 static void textDraw(const AppState *appState) {
@@ -455,6 +516,9 @@ static void textDraw(const AppState *appState) {
     }
     else if (appState->currentScreen == SCREEN_SETTINGS){
         drawSettings(appState);
+    }
+    else if (appState->currentScreen == SCREEN_ADMIN){
+        drawAdmin(appState);
     }
     else{
         mvprintw(2, 4, "This screen is not ready yet. Press b to go back.");

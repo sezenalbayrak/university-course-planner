@@ -17,6 +17,8 @@
 #define MENU_ITEM_COUNT 7
 #define SETTINGS_COUNT 5
 
+#define ADMIN_PASSWORD "admin"
+
 #define EXPORT_FILE "timetable.txt"
 
 typedef enum { SCREEN_DASHBOARD, SCREEN_CATALOGUE, SCREEN_COURSE_DETAILS, SCREEN_TIMETABLES, SCREEN_GENERATOR, SCREEN_HISTORY, SCREEN_ADMIN, SCREEN_SETTINGS} Screens;
@@ -54,6 +56,10 @@ typedef struct {
     int planCount;
     /* --- Feedback --- */
     char message[100];
+    /* --- Admin screen --- */
+    int adminRow;
+    bool adminInGroups; /* false = dersler seviyesi, true = gruplar seviyesi */
+    int adminGroupRow;
 } AppState;
 
 #endif
