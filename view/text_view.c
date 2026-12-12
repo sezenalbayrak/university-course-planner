@@ -21,6 +21,15 @@ static const char *SETTING_LABELS[5] = { "Colors in timetable and history", "ASC
 #define TIMETABLE_HOURS 11 /* Satır sayısı */
 #define TIMETABLE_DAYS 5 /* Sütun sayısı */
 
+#define LOGO_LINES 5
+static const char *LOGO[LOGO_LINES] = {
+    "  ____                            ____  _",
+    " / ___|___  _   _ _ __ ___  ___  |  _ \\| | __ _ _ __  _ __   ___ _ __",
+    "| |   / _ \\| | | | '__/ __|/ _ \\ | |_) | |/ _` | '_ \\| '_ \\ / _ \\ '__|",
+    "| |__| (_) | |_| | |  \\__ \\  __/ |  __/| | (_| | | | | | | |  __/ |",
+    " \\____\\___/ \\__,_|_|  |___/\\___| |_|   |_|\\__,_|_| |_|_| |_|\\___|_|",
+};
+
 #define COURSE_COLORS 6
 #define CONFLICT_COLOR 7
 
@@ -79,13 +88,29 @@ static Action textGetAction(void) {
 
 /* Draws the dashboard menu, the selected row highlighted. */
 static void drawDashboard(const AppState *appState) {
+    int top = 2;
+
+    if (appState->settings.showAsciiArt){
+        attron(A_BOLD);
+        for (int j = 0; j < LOGO_LINES; j++){
+            mvprintw(1+j, 2, "%s", LOGO[j]);
+        }
+        attroff(A_BOLD);
+        top = 1+LOGO_LINES+1;
+    }
+
     for (int i = 0; i < MENU_ITEM_COUNT; i++){
             if (i == appState->menuRow){
                 attron(A_REVERSE);
             }
-            mvprintw(2+i, 4, "%s", MENU_LABELS[i]);
+            mvprintw(top+i, 4, "%s", MENU_LABELS[i]);
             attroff(A_REVERSE);
     }
+
+    mvprintw(top, 30, "Student:  %s", appState->student.name);
+    mvprintw(top+1, 30, "Semester: %s", appState->student.semester);
+    mvprintw(top+2, 30, "Courses:  %d registered, %d / %d ECTS", appState->student.registrationCount, getRegisteredEcts(&appState->student, &appState->catalogue), getEctsLimit(&appState->student));
+    mvprintw(top+3, 30, "GPA:      %.2f", calculateGpa(&appState->student));
 }
 
 /* Draws the catalogue screen: the current search / filter / sort
