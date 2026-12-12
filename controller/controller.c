@@ -526,6 +526,35 @@ static void handleSettings(AppState *appState, Action action) {
     }
 }
 
+/* Asks a question and reads a whole number into out.
+   Returns false if the user cancels or types something that is not a number. */
+static bool askNumber(const View *view, const char *question, int *out) {
+    char text[12];
+
+    if (!view->askText(question, text, sizeof(text))){
+        return false;
+    }
+
+    return sscanf(text, "%d", out) == 1;
+}
+
+/* Called after admin changes the catalogue: refreshes the catalogue list,
+   forgets generator results (course numbers may have shifted) and saves
+   if auto-save is on. */
+static void catalogueChanged(AppState *appState) {
+    renewCatalogueList(appState);
+
+    for (int i = 0; i < appState->catalogue.courseCount; i++){
+        appState->planned[i] = false;
+    }
+    appState->schedules.scheduleCount = 0;
+    appState->planCount = 0;
+
+    if (appState->settings.autoSave){
+        saveAppData(appState);
+    }
+}
+
 /* Handles an action in admin mode. On the course level: move, open a
    course's groups, add or delete a course. On the group level: move, add a
    group, change a quota, delete a group. */
@@ -548,6 +577,104 @@ static void handleAdmin(AppState *appState, Action action, const View *view) {
                 appState->adminInGroups = true;
                 appState->adminGroupRow = 0;
             }
+        }
+
+        if (action == ACTION_ADD){
+            Course newCourse = {0};
+
+            /* Code: must not be empty or already used. */
+            if (!view->askText("Course code: ", newCourse.code, sizeof(newCourse.code))){
+                snprintf(appState->message, sizeof(appState->message), "Cancelled.");
+                return;
+            }
+
+            if (findCourseByCode(&appState->catalogue, newCourse.code) != NULL){
+                snprintf(appState->message, sizeof(appState->message), "Course %s already exists.", newCourse.code);
+                return;
+            }
+
+            /* Name: */
+            if (!view->askText("Course name: ", newCourse.name, sizeof(newCourse.name))){
+                snprintf(appState->message, sizeof(appState->message), "Cancelled.");
+                return;
+            }
+
+            /* ECTS: a number from 1 to 30 */
+            int ects;
+            if (!askNumber(view, "ECTS (1-30): ", &ects) || ects < 1 || ects > 30){
+                snprintf(appState->message, sizeof(appState->message), "ECTS must be a number from 1 to 30.");
+                return;
+            }
+
+            /* Type: m or e */
+            char type[4];
+            view->askText("Type (m = mandatory, e = elective): ", type, sizeof(type));
+
+            if (type[0] == 'm'){
+                newCourse.type = COURSE_MANDATORY;
+            }
+            else if (type[0] == 'e'){
+                newCourse.type = COURSE_ELECTIVE;
+            }
+            else{
+                snprintf(appState->message, sizeof(appState->message), "Type must be m or e.");
+                return;
+            }
+
+            /* Teacher: may be left empty */
+            view->askText("Teacher (empty if unknown): ", newCourse.teacher, sizeof(newCourse.teacher));
+
+            /* Add it and put the cursor on it*/
+            if (addCourse(&appState->catalogue, &newCourse)){
+                appState->adminRow = appState->catalogue.courseCount-1;
+                catalogueChanged(appState);
+                snprintf(appState->message, sizeof(appState->message), "Added %s. Press Enter to add its groups.", newCourse.code);
+            }
+            else{
+                snprintf(appState->message, sizeof(appState->message), "Could not add the course (catalogue is full).");
+            }
+        }
+
+        if (action == ACTION_DELETE){
+            if (appState->catalogue.courseCount == 0){
+                return;
+            }
+
+            const Course *course = &appState->catalogue.courses[appState->adminRow];
+
+            /* Keep a copy of the code: after removing, the pointer shows the next code */
+            char code[CODE_LENGTH];
+            strcpy(code, course->code);
+
+            bool registered = isRegistered(&appState->student, code);
+
+            /* Ask first, and warn id the student will lose the course */
+            char question[100];
+            if (registered){
+                snprintf(question, sizeof(question), "Delete %s? The student is registered and will be dropped.", code);
+            }
+            else{
+                snprintf(question, sizeof(question), "Delete %s and all its groups?", code);
+            }
+
+            if (!view->confirm(question)){
+                snprintf(appState->message, sizeof(appState->message), "Cancelled.");
+                return;
+            }
+
+            /* Drop the student's registration first, then remove the course */
+            if (registered){
+                dropCourse(&appState->student, &appState->catalogue, code);
+            }
+            removeCourse(&appState->catalogue, code);
+
+            /* Keep the cursor inside the list */
+            if (appState->adminRow >= appState->catalogue.courseCount && appState->adminRow > 0){
+                appState->adminRow--;
+            }
+
+            catalogueChanged(appState);
+            snprintf(appState->message, sizeof(appState->message), "Deleted %s.", code);
         }
 
         if (action == ACTION_BACK){
@@ -574,7 +701,6 @@ static void handleAdmin(AppState *appState, Action action, const View *view) {
             appState->adminInGroups = false;
         }
     }
-    (void)view; /* şimdilik */
 }
 
 /* Changes the state according to one user action on the current screen.
